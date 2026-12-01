@@ -204,5 +204,14 @@ window.I18N_DICT.en = {
  "Düzenli konvoylar": "Regular convoys",
  "Samimi ekip ortamı": "Friendly team atmosphere",
  "TruckersMP kurallarına uyum": "Compliance with TruckersMP rules",
- "S.S.S.": "FAQ"
+ "S.S.S.": "FAQ",
+ "Gizlilik bilgilendirmesi": "Privacy notice",
+ "Bu site çerez bırakmaz; ziyaret istatistikleri için IP adresiniz yalnızca kendi sunucumuzda kaydedilir.": "This site does not set cookies; your IP address is recorded only on our own server for visit statistics.",
+ "Anladım": "Got it",
+ "Sayfa Bulunamadı | ÇAKIR COMPANY": "Page Not Found | ÇAKIR COMPANY",
+ "Aradığınız sayfa bulunamadı.": "The page you are looking for was not found.",
+ "SAYFA BULUNAMADI": "PAGE NOT FOUND",
+ "Aradığınız sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.": "The page you are looking for may have been moved, deleted or never existed.",
+ "ANA SAYFAYA DÖN": "BACK TO HOME",
+ "GALERİYE GİT": "GO TO GALLERY"
 };

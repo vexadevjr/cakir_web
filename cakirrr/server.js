@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
@@ -70,6 +71,35 @@ app.use('/pages/admin.html', (req, res, next) => {
   next();
 });
 
+// Sitenin tam adresi: SITE_URL tanımlıysa o, değilse (doğrulanmış) istek adresi
+const HOST_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i;
+function baseUrl(req) {
+  if (config.siteUrl) return config.siteUrl;
+  const host = req.get('host') || '';
+  return HOST_PATTERN.test(host) ? `${req.protocol}://${host}` : '';
+}
+
+// Ana sayfa: paylaşım önizlemesi (Open Graph) ve canonical için adres yerleştirilir
+const indexTemplate = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+app.get(['/', '/index.html'], (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  res.type('html').send(indexTemplate.split('__SITE_URL__').join(baseUrl(req)));
+});
+
+// Arama motorları için robots.txt ve sitemap.xml
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /pages/admin.html', 'Disallow: /api/', '', `Sitemap: ${baseUrl(req)}/sitemap.xml`, ''].join('\n')
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const base = baseUrl(req);
+  const urls = ['/', '/galeri', '/pages/gizlilik.html', '/pages/kullanim-kosullari.html'];
+  const body = urls.map((u) => `  <url><loc>${base}${u}</loc></url>`).join('\n');
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
+});
+
 // Kısa adresler
 app.get('/galeri', (req, res) => res.sendFile(path.join(publicDir, 'pages', 'galeri.html')));
 app.get('/admin', (req, res) => {
@@ -90,7 +120,12 @@ app.use(
   })
 );
 
-app.use((req, res) => res.status(404).sendFile(path.join(publicDir, 'index.html')));
+// Bulunamayan adresler: tarayıcılara özel 404 sayfası (arama motorlarına gerçek 404 kodu) döner
+app.use((req, res) => {
+  res.status(404).set('X-Robots-Tag', 'noindex');
+  if (req.accepts(['html', 'text']) === 'html') return res.sendFile(path.join(publicDir, 'pages', '404.html'));
+  res.type('text/plain').send('Sayfa bulunamadı.');
+});
 
 // Hata ayrıntıları istemciye sızdırılmaz
 // eslint-disable-next-line no-unused-vars

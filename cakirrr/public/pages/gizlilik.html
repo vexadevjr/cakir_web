@@ -20,10 +20,10 @@
 <body>
 
     <nav class="navbar">
-        <div class="logo-area">
+        <a class="logo-area" href="../index.html">
             <img src="../images/cakir_logo1.webp" alt="Çakır Company Logo">
             <span class="logo-title">| Çakır Company</span>
-        </div>
+        </a>
 
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç/kapat" aria-expanded="false" aria-controls="navLinks">
             <span></span><span></span><span></span>
@@ -192,8 +192,16 @@
         </div>
     </footer>
 
+    <!-- Gizlilik bilgilendirmesi -->
+    <div class="privacy-notice" id="privacyNotice" role="region" aria-label="Gizlilik bilgilendirmesi" hidden>
+        <p>Bu site çerez bırakmaz; ziyaret istatistikleri için IP adresiniz yalnızca kendi sunucumuzda kaydedilir.</p>
+        <a href="gizlilik.html" class="privacy-notice-link">Gizlilik Politikası</a>
+        <button type="button" class="privacy-notice-btn" id="privacyNoticeBtn">Anladım</button>
+    </div>
+
     <script src="../js/i18n.js"></script>
     <script src="../js/theme.js"></script>
     <script src="../js/nav.js"></script>
+    <script src="../js/notice.js"></script>
 </body>
 </html>

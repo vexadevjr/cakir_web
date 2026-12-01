@@ -204,5 +204,14 @@ window.I18N_DICT.de = {
  "Düzenli konvoylar": "Regelmäßige Konvois",
  "Samimi ekip ortamı": "Freundliche Teamatmosphäre",
  "TruckersMP kurallarına uyum": "Einhaltung der TruckersMP-Regeln",
- "S.S.S.": "FAQ"
+ "S.S.S.": "FAQ",
+ "Gizlilik bilgilendirmesi": "Datenschutzhinweis",
+ "Bu site çerez bırakmaz; ziyaret istatistikleri için IP adresiniz yalnızca kendi sunucumuzda kaydedilir.": "Diese Website setzt keine Cookies; Ihre IP-Adresse wird für Besucherstatistiken nur auf unserem eigenen Server gespeichert.",
+ "Anladım": "Verstanden",
+ "Sayfa Bulunamadı | ÇAKIR COMPANY": "Seite nicht gefunden | ÇAKIR COMPANY",
+ "Aradığınız sayfa bulunamadı.": "Die gesuchte Seite wurde nicht gefunden.",
+ "SAYFA BULUNAMADI": "SEITE NICHT GEFUNDEN",
+ "Aradığınız sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.": "Die gesuchte Seite wurde möglicherweise verschoben, gelöscht oder hat nie existiert.",
+ "ANA SAYFAYA DÖN": "ZURÜCK ZUR STARTSEITE",
+ "GALERİYE GİT": "ZUR GALERIE"
 };

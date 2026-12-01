@@ -18,6 +18,18 @@
         grid.appendChild(p);
     }
 
+    // Önizlemeleri ekrana 300px kala yükler; destek yoksa hepsi hemen yüklenir
+    var observer = window.IntersectionObserver
+        ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var box = entry.target;
+                box.style.backgroundImage = "url('" + box.getAttribute("data-thumb") + "')";
+                observer.unobserve(box);
+            });
+        }, { rootMargin: "300px 0px" })
+        : null;
+
     // Tüm içerik textContent ile yazılır; kullanıcı verisi HTML olarak yorumlanmaz
     function renderGallery() {
         grid.textContent = "";
@@ -29,7 +41,10 @@
 
             var img = document.createElement("div");
             img.className = "matrix-img-box";
-            img.style.backgroundImage = "url('" + item.thumb + "')";
+            // Önizleme ekrana yaklaşınca yüklenir (tembel yükleme)
+            img.setAttribute("data-thumb", item.thumb);
+            if (observer) observer.observe(img);
+            else img.style.backgroundImage = "url('" + item.thumb + "')";
 
             var info = document.createElement("div");
             info.className = "matrix-info";

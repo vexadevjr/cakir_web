@@ -6,6 +6,17 @@ const multer = require('multer');
 const config = require('../config');
 const { Media, CATEGORIES } = require('../models/Media');
 const { requireAuth } = require('../middleware/auth');
+const { logError } = require('../utils/redact');
+
+// sharp yüklenemezse (platform uyumsuzluğu vb.) yükleme eskisi gibi, dönüştürmeden çalışır
+let sharp = null;
+try {
+  sharp = require('sharp');
+} catch (err) {
+  console.warn('[Medya] sharp yüklenemedi; görseller WebP\'ye dönüştürülmeyecek.');
+}
+const MAX_PIXELS = 50 * 1000 * 1000; // Aşırı büyük çözünürlüklü (decompression bomb) dosyalara karşı sınır
+const THUMB_WIDTH = 640;
 
 const router = express.Router();
 const MAX_THUMB_BYTES = 400 * 1024;
@@ -24,6 +35,36 @@ function detectImageType(buf) {
   if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return 'image/webp';
   if (['GIF87a', 'GIF89a'].includes(buf.subarray(0, 6).toString('ascii'))) return 'image/gif';
   return null;
+}
+
+// JPG/PNG görselleri WebP'ye çevirir (EXIF yönü uygulanır, konum vb. metaveri atılır). Başarısız olursa veya daha küçük çıkmazsa özgün dosya korunur
+async function optimizeImage(buffer, contentType) {
+  if (!sharp || (contentType !== 'image/jpeg' && contentType !== 'image/png')) return { data: buffer, contentType };
+  try {
+    const out = await sharp(buffer, { limitInputPixels: MAX_PIXELS }).rotate().webp({ quality: 82 }).toBuffer();
+    if (out.length < buffer.length) return { data: out, contentType: 'image/webp' };
+  } catch (err) {
+    logError('[Medya] WebP dönüşümü atlandı:', err);
+  }
+  return { data: buffer, contentType };
+}
+
+// Küçük önizleme: istemci önizlemesi varsa WebP'ye çevrilir, yoksa asıl görselden üretilir
+async function buildThumb(thumbBuffer, thumbType, sourceBuffer, sourceType) {
+  if (!sharp) return thumbBuffer ? { data: thumbBuffer, contentType: thumbType } : null;
+  const input = thumbBuffer || (sourceType === 'image/gif' ? null : sourceBuffer);
+  if (!input) return null;
+  try {
+    const out = await sharp(input, { limitInputPixels: MAX_PIXELS })
+      .rotate()
+      .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toBuffer();
+    return { data: out, contentType: 'image/webp' };
+  } catch (err) {
+    logError('[Medya] Önizleme üretilemedi:', err);
+    return thumbBuffer ? { data: thumbBuffer, contentType: thumbType } : null;
+  }
 }
 
 function cleanText(value, max) {
@@ -87,12 +128,16 @@ router.post('/', requireAuth, upload.fields([{ name: 'image', maxCount: 1 }, { n
     if (!title) return res.status(400).json({ error: 'Medya başlığı zorunludur.' });
 
     // Önizleme geçersizse sessizce atlanır; asıl görsel yine de yüklenir
-    let thumb = null;
+    let clientThumb = null;
     const thumbFile = req.files.thumb && req.files.thumb[0];
     if (thumbFile && thumbFile.size <= MAX_THUMB_BYTES) {
       const thumbType = detectImageType(thumbFile.buffer);
-      if (thumbType) thumb = { data: thumbFile.buffer, contentType: thumbType };
+      if (thumbType) clientThumb = { data: thumbFile.buffer, contentType: thumbType };
     }
+
+    // Görsel ve önizleme WebP olarak saklanır (sayfa daha hızlı açılır)
+    const image = await optimizeImage(file.buffer, contentType);
+    const thumb = await buildThumb(clientThumb && clientThumb.data, clientThumb && clientThumb.contentType, file.buffer, contentType);
 
     const category = CATEGORIES.includes(req.body.category) ? req.body.category : 'genel';
     const last = await Media.findOne().sort({ order: -1 }).select('order');
@@ -102,8 +147,8 @@ router.post('/', requireAuth, upload.fields([{ name: 'image', maxCount: 1 }, { n
       description: cleanText(req.body.description, 300),
       category,
       order: last ? last.order + 1 : 0,
-      size: file.size,
-      image: { data: file.buffer, contentType },
+      size: image.data.length,
+      image: { data: image.data, contentType: image.contentType },
       ...(thumb && { thumb }),
     });
     res.status(201).json(item.toPublic());

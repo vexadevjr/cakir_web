@@ -204,5 +204,14 @@ window.I18N_DICT.ru = {
  "Düzenli konvoylar": "Регулярные конвои",
  "Samimi ekip ortamı": "Дружная атмосфера в команде",
  "TruckersMP kurallarına uyum": "Соблюдение правил TruckersMP",
- "S.S.S.": "ЧаВО"
+ "S.S.S.": "ЧаВО",
+ "Gizlilik bilgilendirmesi": "Уведомление о конфиденциальности",
+ "Bu site çerez bırakmaz; ziyaret istatistikleri için IP adresiniz yalnızca kendi sunucumuzda kaydedilir.": "Этот сайт не использует файлы cookie; ваш IP-адрес сохраняется только на нашем сервере для статистики посещений.",
+ "Anladım": "Понятно",
+ "Sayfa Bulunamadı | ÇAKIR COMPANY": "Страница не найдена | ÇAKIR COMPANY",
+ "Aradığınız sayfa bulunamadı.": "Искомая страница не найдена.",
+ "SAYFA BULUNAMADI": "СТРАНИЦА НЕ НАЙДЕНА",
+ "Aradığınız sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.": "Возможно, страница была перемещена, удалена или никогда не существовала.",
+ "ANA SAYFAYA DÖN": "НА ГЛАВНУЮ",
+ "GALERİYE GİT": "В ГАЛЕРЕЮ"
 };

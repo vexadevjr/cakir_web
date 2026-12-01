@@ -1,0 +1,77 @@
+/* 404 sayfası */
+.error-page {
+    min-height: calc(100vh - 75px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 140px 6% 80px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(var(--glow-rgb), 0.07) 0%, rgba(var(--glow-rgb), 0) 60%),
+        var(--bg-1);
+}
+
+.error-card {
+    width: min(640px, 100%);
+    padding: 56px 40px 52px;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background:
+        linear-gradient(145deg, rgba(var(--glow-rgb), 0.05) 0%, rgba(var(--glow-rgb), 0) 55%),
+        var(--bg-0);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, calc(0.45 * var(--shadow-k)));
+}
+
+.error-code {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(4.5rem, 16vw, 7.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 8px;
+    color: var(--text-0);
+    opacity: 0.9;
+}
+
+.error-card h1 {
+    margin: 22px 0 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text-0);
+}
+
+.error-card p {
+    max-width: 440px;
+    margin: 0 auto;
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--text-3);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.error-actions .panel-btn {
+    border-radius: 12px;
+    padding: 15px 28px;
+}
+
+.error-actions .panel-btn:not(.vtc-badge):hover {
+    color: var(--text-0);
+    border-color: var(--text-0);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .error-card { padding: 40px 22px 38px; }
+    .error-actions { flex-direction: column; }
+    .error-actions .panel-btn { justify-content: center; }
+}

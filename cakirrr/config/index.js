@@ -19,6 +19,12 @@ if (jwtSecret.length < 32) {
   throw new Error('JWT_SECRET en az 32 karakter olmalıdır.');
 }
 
+// Paylaşım önizlemesi, sitemap ve canonical için sitenin tam adresi (örn. https://ornek.com); boşsa istek adresinden türetilir
+let siteUrl = (process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+if (siteUrl && !/^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(siteUrl)) {
+  throw new Error('SITE_URL geçerli bir adres olmalıdır (örn. https://ornek.com).');
+}
+
 const ID_PATTERN = /^\d{17,20}$/;
 function optionalId(name) {
   const value = (process.env[name] || '').trim();
@@ -59,6 +65,7 @@ module.exports = {
   trustProxy: parseInt(process.env.TRUST_PROXY, 10) || (onRender ? 1 : 0),
   // Cloudflare'in eklediği CF-Connecting-IP yalnızca Cloudflare arkasında güvenilirdir (Render dahil); aksi halde taklit edilebilir
   trustCfHeaders: process.env.TRUST_CF_HEADERS ? process.env.TRUST_CF_HEADERS === 'true' : onRender,
+  siteUrl,
   mongoUri: required('MONGODB_URI'),
   adminUsername,
   adminPassword,

@@ -6,6 +6,20 @@
     <title>ÇAKIR COMPANY | TruckersMP VTC</title>
     <meta name="description" content="Çakır Company, TruckersMP üzerinde Euro Truck Simulator 2 sürücülerini bir araya getiren sanal taşımacılık topluluğudur. Konvoylarımıza ve ekibimize katılın.">
     <meta name="theme-color" content="#0f1011">
+    <link rel="canonical" href="__SITE_URL__/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ÇAKIR COMPANY">
+    <meta property="og:locale" content="tr_TR">
+    <meta property="og:title" content="ÇAKIR COMPANY | TruckersMP VTC">
+    <meta property="og:description" content="TruckersMP yollarında Euro Truck Simulator 2 sürücülerini bir araya getiren sanal taşımacılık topluluğu. Konvoylarımıza ve ekibimize katılın.">
+    <meta property="og:url" content="__SITE_URL__/">
+    <meta property="og:image" content="__SITE_URL__/images/cakir_banner1.webp">
+    <meta property="og:image:width" content="1672">
+    <meta property="og:image:height" content="941">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ÇAKIR COMPANY | TruckersMP VTC">
+    <meta name="twitter:image" content="__SITE_URL__/images/cakir_banner1.webp">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Çakır Company","url":"__SITE_URL__/","logo":"__SITE_URL__/images/cakir_logo1.webp","sameAs":["https://discord.com/invite/cakircompany","https://truckersmp.com/vtc/93352"]}</script>
     <link rel="icon" type="image/webp" href="images/cakir_logo1.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,10 +35,10 @@
 
     <!-- Üst menü -->
     <nav class="navbar">
-        <div class="logo-area">
+        <a class="logo-area" href="#anasayfa">
             <img src="images/cakir_logo1.webp" alt="Çakır Company Logo">
             <span class="logo-title">| Çakır Company</span>
-        </div>
+        </a>
 
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç/kapat" aria-expanded="false" aria-controls="navLinks">
             <span></span><span></span><span></span>
@@ -297,10 +311,18 @@
         </div>
     </footer>
 
+    <!-- Gizlilik bilgilendirmesi -->
+    <div class="privacy-notice" id="privacyNotice" role="region" aria-label="Gizlilik bilgilendirmesi" hidden>
+        <p>Bu site çerez bırakmaz; ziyaret istatistikleri için IP adresiniz yalnızca kendi sunucumuzda kaydedilir.</p>
+        <a href="pages/gizlilik.html" class="privacy-notice-link">Gizlilik Politikası</a>
+        <button type="button" class="privacy-notice-btn" id="privacyNoticeBtn">Anladım</button>
+    </div>
+
     <script src="js/i18n.js"></script>
     <script src="js/theme.js"></script>
     <script src="js/nav.js"></script>
     <script src="js/modal.js"></script>
     <script src="js/home.js"></script>
+    <script src="js/notice.js"></script>
 </body>
 </html>

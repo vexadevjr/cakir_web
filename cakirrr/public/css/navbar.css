@@ -21,7 +21,13 @@
     align-items: center;
     gap: 15px; 
     height: 100%;
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
 }
+
+a.logo-area:hover { opacity: 0.8; }
+a.logo-area:focus-visible { outline: 2px solid var(--text-0); outline-offset: 4px; border-radius: 6px; }
 
 /* Rozet logo */
 .logo-area img {
