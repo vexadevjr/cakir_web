@@ -1,8 +1,8 @@
-// Yönetim paneli: duyuru, konvoy ve etkinlik yönetimi
+// Yönetim paneli: duyuru ve etkinlik yönetimi
 (function () {
     "use strict";
 
-    var LABELS = { duyuru: "Duyuru", konvoy: "Konvoy", etkinlik: "Etkinlik" };
+    var LABELS = { duyuru: "Duyuru", etkinlik: "Etkinlik" };
     var items = [];
     var editingId = null;
 
@@ -26,6 +26,7 @@
             var id = "newsCount" + type.charAt(0).toUpperCase() + type.slice(1);
             $(id).textContent = items.filter(function (i) { return i.type === type && i.published; }).length;
         });
+        $("newsCountDraft").textContent = items.filter(function (i) { return !i.published; }).length;
     }
 
     function updateCounters() {
@@ -33,10 +34,35 @@
         $("newsBodyCount").textContent = $("newsBody").value.length + "/1000";
     }
 
+    function updateCover() {
+        var id = $("newsCover").value;
+        var box = $("newsCoverPreview");
+        box.hidden = !id;
+        if (id) box.style.backgroundImage = "url('/api/media/" + encodeURIComponent(id) + "/thumb')";
+    }
+
+    function loadCovers() {
+        return core().api("/api/media").then(function (media) {
+            var select = $("newsCover");
+            var current = select.value;
+            while (select.options.length > 1) select.remove(1);
+            media.forEach(function (m) {
+                var o = document.createElement("option");
+                o.value = m.id;
+                o.textContent = m.title;
+                select.appendChild(o);
+            });
+            select.value = current;
+            updateCover();
+        }).catch(function () { /* kapak seçimi isteğe bağlıdır */ });
+    }
+
     function resetForm() {
         editingId = null;
         ["newsTitle", "newsBody", "newsDate", "newsLocation", "newsLink"].forEach(function (id) { $(id).value = ""; });
         $("newsType").value = "duyuru";
+        $("newsCover").value = "";
+        updateCover();
         $("newsPinned").checked = false;
         $("newsPublished").checked = true;
         $("newsFormTitle").textContent = "YENİ KAYIT EKLE";
@@ -47,6 +73,8 @@
     function fillForm(item) {
         editingId = item.id;
         $("newsType").value = item.type;
+        $("newsCover").value = item.coverId || "";
+        updateCover();
         $("newsTitle").value = item.title;
         $("newsBody").value = item.body || "";
         $("newsDate").value = toLocalInput(item.eventDate);
@@ -125,6 +153,7 @@
             eventDate: date ? new Date(date).toISOString() : null,
             location: $("newsLocation").value.trim(),
             link: $("newsLink").value.trim(),
+            coverId: $("newsCover").value,
             pinned: $("newsPinned").checked,
             published: $("newsPublished").checked
         };
@@ -144,6 +173,8 @@
 
     $("newsCancel").addEventListener("click", resetForm);
     $("newsFilter").addEventListener("change", render);
+    $("newsCover").addEventListener("change", updateCover);
+    document.addEventListener("admin:tab", function (e) { if (e.detail === "news") loadCovers(); });
     $("newsTitle").addEventListener("input", updateCounters);
     $("newsBody").addEventListener("input", updateCounters);
 

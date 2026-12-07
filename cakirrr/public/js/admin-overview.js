@@ -3,7 +3,7 @@
     "use strict";
 
     var DAYS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-    var TYPE_LABELS = { duyuru: "Duyuru", konvoy: "Konvoy", etkinlik: "Etkinlik" };
+    var TYPE_LABELS = { duyuru: "Duyuru", etkinlik: "Etkinlik" };
 
     function $(id) { return document.getElementById(id); }
     function core() { return window.cakirAdmin; }

@@ -912,3 +912,5 @@ select.admin-input { cursor: pointer; }
     .ov-actions { width: 100%; }
     .ov-actions .admin-btn { flex: 1; padding: 12px 8px; }
 }
+
+.cover-preview { height: 120px; margin-top: 10px; background-size: cover; background-position: center; border: 1px solid var(--line); }

@@ -140,6 +140,8 @@ async function start() {
   await connectDB();
   await seedDefaults().catch((err) => logError('[Seed] Atlandı:', err));
   await seedTeam().catch((err) => logError('[Seed] Kadro atlandı:', err));
+  // Kaldırılan "konvoy" türündeki eski kayıtlar etkinliğe çevrilir
+  await require('./models/Announcement').Announcement.updateMany({ type: 'konvoy' }, { $set: { type: 'etkinlik' } }).catch((err) => logError('[Geçiş] Atlandı:', err));
   stats.init();
   app.listen(config.port, () => console.log(`[Sunucu] http://localhost:${config.port} adresinde çalışıyor.`));
 }

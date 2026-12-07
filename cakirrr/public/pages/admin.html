@@ -64,7 +64,7 @@
                 <div class="side-group">İÇERİK</div>
                     <button type="button" class="admin-tab" role="tab" data-tab="media" data-title="Medya Kütüphanesi" data-desc="Galeriye görsel ekleyin, düzenleyin ve sıralayın."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Medya Kütüphanesi</span></button>
                     <button type="button" class="admin-tab" role="tab" data-tab="team" data-title="Yönetim Kadrosu" data-desc="Kadro üyelerini Discord hesaplarıyla yönetin."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.2c2.5.3 4.2 2.4 4.2 5"/></svg><span>Yönetim Kadrosu</span></button>
-                    <button type="button" class="admin-tab" role="tab" data-tab="news" data-title="Duyuru Yönetimi" data-desc="Duyuru, konvoy ve etkinlik kayıtlarını yayınlayın."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg><span>Duyuru Yönetimi</span></button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="news" data-title="Duyuru Yönetimi" data-desc="Duyuru ve etkinlik kayıtlarını yayınlayın."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg><span>Duyuru Yönetimi</span></button>
                 <div class="side-group">ANALİZ VE GÜVENLİK</div>
                     <button type="button" class="admin-tab" role="tab" data-tab="stats" data-title="Ziyaret İstatistikleri" data-desc="Sayfa görüntüleme ve tekil ziyaretçi grafikleri."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Ziyaret İstatistikleri</span></button>
                     <button type="button" class="admin-tab" role="tab" data-tab="logs" data-title="IP Kayıtları" data-desc="Yönetim giriş denemeleri ve site ziyaretçileri."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg><span>IP Kayıtları</span></button>
@@ -161,7 +161,7 @@
                         <label for="imgCategory">KATEGORİ</label>
                         <select id="imgCategory" class="admin-input">
                             <option value="genel">Genel</option>
-                            <option value="konvoy">Konvoy</option>
+                            
                             <option value="etkinlik">Etkinlik</option>
                             <option value="filo">Filo</option>
                         </select>
@@ -184,7 +184,7 @@
                         <select id="filterCategory" class="admin-input" aria-label="Kategoriye göre filtrele">
                             <option value="">Tüm kategoriler</option>
                             <option value="genel">Genel</option>
-                            <option value="konvoy">Konvoy</option>
+                            
                             <option value="etkinlik">Etkinlik</option>
                             <option value="filo">Filo</option>
                         </select>
@@ -242,8 +242,8 @@
             <div class="tab-panel" data-panel="news" hidden>
                 <div class="stats-row stats-row-3">
                     <div class="stat-card"><div class="stat-card-label">DUYURULAR</div><div class="stat-card-value" id="newsCountDuyuru">0</div></div>
-                    <div class="stat-card"><div class="stat-card-label">KONVOYLAR</div><div class="stat-card-value" id="newsCountKonvoy">0</div></div>
                     <div class="stat-card"><div class="stat-card-label">ETKİNLİKLER</div><div class="stat-card-value" id="newsCountEtkinlik">0</div></div>
+                    <div class="stat-card"><div class="stat-card-label">TASLAK</div><div class="stat-card-value" id="newsCountDraft">0</div></div>
                 </div>
                 <div class="admin-grid-split">
                     <div>
@@ -252,9 +252,13 @@
                             <label for="newsType">TÜR</label>
                             <select id="newsType" class="admin-input">
                                 <option value="duyuru">Duyuru</option>
-                                <option value="konvoy">Konvoy duyurusu</option>
                                 <option value="etkinlik">Etkinlik</option>
                             </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="newsCover">KAPAK GÖRSELİ <span>GALERİDEN</span></label>
+                            <select id="newsCover" class="admin-input"><option value="">Varsayılan (şirket görseli)</option></select>
+                            <div class="cover-preview" id="newsCoverPreview" hidden></div>
                         </div>
                         <div class="input-group">
                             <label for="newsTitle">BAŞLIK <span id="newsTitleCount">0/100</span></label>
@@ -269,7 +273,7 @@
                             <input type="datetime-local" id="newsDate" class="admin-input">
                         </div>
                         <div class="input-group">
-                            <label for="newsLocation">KONUM / ROTA <span>İSTEĞE BAĞLI</span></label>
+                            <label for="newsLocation">KONUM <span>İSTEĞE BAĞLI</span></label>
                             <input type="text" id="newsLocation" class="admin-input" maxlength="80">
                         </div>
                         <div class="input-group">
@@ -289,7 +293,6 @@
                             <select id="newsFilter" class="admin-input" aria-label="Türe göre filtrele">
                                 <option value="">Tüm türler</option>
                                 <option value="duyuru">Duyuru</option>
-                                <option value="konvoy">Konvoy</option>
                                 <option value="etkinlik">Etkinlik</option>
                             </select>
                         </div>
@@ -392,7 +395,7 @@
                 <label for="editCategory">KATEGORİ</label>
                 <select id="editCategory" class="admin-input">
                     <option value="genel">Genel</option>
-                    <option value="konvoy">Konvoy</option>
+                    
                     <option value="etkinlik">Etkinlik</option>
                     <option value="filo">Filo</option>
                 </select>

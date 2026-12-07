@@ -3,10 +3,11 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const { Announcement, TYPES } = require('../models/Announcement');
+const { Media } = require('../models/Media');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
-const PUBLIC_LIMIT = 6;
+const PUBLIC_LIMIT = 12;
 
 function cleanText(value, max, multiline = false) {
   if (typeof value !== 'string') return '';
@@ -40,7 +41,7 @@ function parseDate(value) {
 }
 
 // Gövdeyi doğrular; kısmi güncellemede yalnızca gelen alanlar işlenir
-function buildPayload(body, partial) {
+async function buildPayload(body, partial) {
   const data = {};
   const has = (k) => !partial || k in body;
 
@@ -63,6 +64,12 @@ function buildPayload(body, partial) {
     const l = parseLink(body.link);
     if (l.error) return l;
     data.link = l.value;
+  }
+  if (has('coverId')) {
+    const id = body.coverId;
+    if (id === '' || id === null) data.cover = null;
+    else if (typeof id === 'string' && mongoose.isValidObjectId(id) && (await Media.exists({ _id: id }))) data.cover = id;
+    else return { error: 'Kapak görseli bulunamadı.' };
   }
   for (const key of ['pinned', 'published']) {
     if (key in body) {
@@ -90,7 +97,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/admin', requireAuth, async (req, res, next) => {
   try {
-    const items = await Announcement.find().sort({ createdAt: -1 }).limit(500);
+    const items = await Announcement.find({ type: { $in: TYPES } }).sort({ createdAt: -1 }).limit(500);
     res.json(items.map((a) => a.toAdmin()));
   } catch (err) {
     next(err);
@@ -99,7 +106,7 @@ router.get('/admin', requireAuth, async (req, res, next) => {
 
 router.post('/', requireAuth, async (req, res, next) => {
   try {
-    const { data, error } = buildPayload(req.body || {}, false);
+    const { data, error } = await buildPayload(req.body || {}, false);
     if (error) return res.status(400).json({ error });
     const item = await Announcement.create(data);
     res.status(201).json(item.toAdmin());
@@ -110,7 +117,7 @@ router.post('/', requireAuth, async (req, res, next) => {
 
 router.patch('/:id', requireAuth, validId, async (req, res, next) => {
   try {
-    const { data, error } = buildPayload(req.body || {}, true);
+    const { data, error } = await buildPayload(req.body || {}, true);
     if (error) return res.status(400).json({ error });
     const item = await Announcement.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true });
     if (!item) return res.status(404).json({ error: 'Kayıt bulunamadı.' });

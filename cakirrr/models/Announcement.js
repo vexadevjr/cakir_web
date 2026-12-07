@@ -2,7 +2,7 @@
 
 const mongoose = require('mongoose');
 
-const TYPES = ['duyuru', 'konvoy', 'etkinlik'];
+const TYPES = ['duyuru', 'etkinlik'];
 
 const announcementSchema = new mongoose.Schema(
   {
@@ -12,6 +12,8 @@ const announcementSchema = new mongoose.Schema(
     eventDate: { type: Date },
     location: { type: String, trim: true, maxlength: 80, default: '' },
     link: { type: String, trim: true, maxlength: 300, default: '' },
+    // Kapak görseli: galerideki bir medya kaydı
+    cover: { type: mongoose.Schema.Types.ObjectId, ref: 'Media', default: null },
     pinned: { type: Boolean, default: false },
     published: { type: Boolean, default: true },
   },
@@ -29,13 +31,14 @@ announcementSchema.methods.toPublic = function toPublic() {
     eventDate: this.eventDate || null,
     location: this.location,
     link: this.link,
+    cover: this.cover ? `/api/media/${this.cover}/thumb` : '',
     pinned: this.pinned,
     createdAt: this.createdAt,
   };
 };
 
 announcementSchema.methods.toAdmin = function toAdmin() {
-  return { ...this.toPublic(), published: this.published, updatedAt: this.updatedAt };
+  return { ...this.toPublic(), coverId: this.cover ? this.cover.toString() : '', published: this.published, updatedAt: this.updatedAt };
 };
 
 module.exports = { Announcement: mongoose.model('Announcement', announcementSchema), TYPES };
