@@ -51,27 +51,85 @@
             <button type="submit" class="admin-btn" id="loginBtn">GİRİŞ YAP</button>
         </form>
 
-        <!-- Yönetim paneli -->
-        <section class="dashboard-box" id="dashBox" hidden>
-            <div class="dash-header">
-                <div>
-                    <h2 class="dash-title">YÖNETİM KONSOLU</h2>
-                    <p class="dash-subtitle">Site içeriğini, duyuruları ve istatistikleri tek yerden yönetin.</p>
+        <!-- Yönetim konsolu -->
+        <section class="console" id="dashBox" hidden>
+        <aside class="console-side">
+            <div class="side-brand">
+                <img src="../images/cakir_logo1.webp" alt="Logo">
+                <div><span class="side-brand-name">ÇAKIR COMPANY</span><span class="side-brand-sub">Yönetim Konsolu</span></div>
+            </div>
+            <nav class="admin-tabs" role="tablist" aria-label="Yönetim bölümleri">
+                <div class="side-group">GENEL</div>
+                    <button type="button" class="admin-tab is-active" role="tab" data-tab="overview" data-title="Genel Bakış" data-desc="Sitenin güncel durumu, hızlı işlemler ve son hareketler."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Genel Bakış</span></button>
+                <div class="side-group">İÇERİK</div>
+                    <button type="button" class="admin-tab" role="tab" data-tab="media" data-title="Medya Kütüphanesi" data-desc="Galeriye görsel ekleyin, düzenleyin ve sıralayın."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Medya Kütüphanesi</span></button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="team" data-title="Yönetim Kadrosu" data-desc="Kadro üyelerini Discord hesaplarıyla yönetin."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.2c2.5.3 4.2 2.4 4.2 5"/></svg><span>Yönetim Kadrosu</span></button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="news" data-title="Duyuru Yönetimi" data-desc="Duyuru, konvoy ve etkinlik kayıtlarını yayınlayın."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg><span>Duyuru Yönetimi</span></button>
+                <div class="side-group">ANALİZ VE GÜVENLİK</div>
+                    <button type="button" class="admin-tab" role="tab" data-tab="stats" data-title="Ziyaret İstatistikleri" data-desc="Sayfa görüntüleme ve tekil ziyaretçi grafikleri."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Ziyaret İstatistikleri</span></button>
+                    <button type="button" class="admin-tab" role="tab" data-tab="logs" data-title="IP Kayıtları" data-desc="Yönetim giriş denemeleri ve site ziyaretçileri."><svg class="tab-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg><span>IP Kayıtları</span></button>
+            </nav>
+            <div class="side-user">
+                <span class="user-avatar" id="userAvatar" aria-hidden="true"></span>
+                <div class="side-user-info"><span class="user-chip" id="userChip"></span><span class="side-user-role">Yönetici</span></div>
+                <button type="button" class="admin-btn admin-btn-ghost" id="logoutBtn">ÇIKIŞ</button>
+            </div>
+        </aside>
+            <div class="console-main">
+                <header class="console-top">
+                    <div>
+                        <h2 class="dash-title" id="pageTitle">Genel Bakış</h2>
+                        <p class="dash-subtitle" id="pageDesc"></p>
+                    </div>
+                    <span class="live-chip"><i></i>CANLI</span>
+                </header>
+
+            <div class="tab-panel" data-panel="overview">
+                <div class="ov-hero">
+                    <div>
+                        <span class="eyebrow-sm">HOŞ GELDİNİZ</span>
+                        <h3 class="ov-hello" id="ovHello">Yönetim Konsolu</h3>
+                        <p class="ov-date" id="ovDate"></p>
+                    </div>
+                    <div class="ov-actions">
+                        <button type="button" class="admin-btn" data-goto="news">YENİ DUYURU</button>
+                        <button type="button" class="admin-btn admin-btn-ghost" data-goto="media">GÖRSEL YÜKLE</button>
+                        <button type="button" class="admin-btn admin-btn-ghost" data-goto="team">ÜYE EKLE</button>
+                    </div>
                 </div>
-                <div class="dash-user">
-                    <span class="user-chip" id="userChip"></span>
-                    <button type="button" class="admin-btn admin-btn-ghost" id="logoutBtn">ÇIKIŞ</button>
+
+                <div class="stats-row">
+                    <div class="stat-card"><div class="stat-card-label">ZİYARET (24 SAAT)</div><div class="stat-card-value" id="ovVisits">—</div><div class="stat-card-sub" id="ovVisitsSub"></div></div>
+                    <div class="stat-card"><div class="stat-card-label">ZİYARET (7 GÜN)</div><div class="stat-card-value" id="ovWeek">—</div><div class="stat-card-sub" id="ovWeekSub"></div></div>
+                    <div class="stat-card"><div class="stat-card-label">GALERİ GÖRSELİ</div><div class="stat-card-value" id="ovMedia">—</div><div class="stat-card-sub" id="ovMediaSub"></div></div>
+                    <div class="stat-card"><div class="stat-card-label">KADRO ÜYESİ</div><div class="stat-card-value" id="ovTeam">—</div><div class="stat-card-sub" id="ovTeamSub"></div></div>
+                </div>
+
+                <div class="ov-grid">
+                    <section class="ov-card ov-wide">
+                        <h4 class="ov-card-title">SON 7 GÜN ZİYARETLERİ</h4>
+                        <div class="mini-chart" id="ovChart"></div>
+                    </section>
+                    <section class="ov-card">
+                        <h4 class="ov-card-title">SİSTEM DURUMU</h4>
+                        <ul class="status-list" id="ovStatus"></ul>
+                    </section>
+                    <section class="ov-card">
+                        <h4 class="ov-card-title">YAYINDAKİ İÇERİK</h4>
+                        <ul class="status-list" id="ovContent"></ul>
+                    </section>
+                    <section class="ov-card">
+                        <h4 class="ov-card-title">SON DUYURULAR</h4>
+                        <div class="mini-list" id="ovRecentNews"></div>
+                    </section>
+                    <section class="ov-card">
+                        <h4 class="ov-card-title">SON YÖNETİM GİRİŞLERİ</h4>
+                        <div class="mini-list" id="ovRecentLogins"></div>
+                    </section>
                 </div>
             </div>
 
-            <div class="admin-tabs" role="tablist">
-                <button type="button" class="admin-tab is-active" role="tab" data-tab="media">MEDYA VE KADRO</button>
-                <button type="button" class="admin-tab" role="tab" data-tab="news">DUYURU YÖNETİMİ</button>
-                <button type="button" class="admin-tab" role="tab" data-tab="stats">ZİYARET İSTATİSTİKLERİ</button>
-                <button type="button" class="admin-tab" role="tab" data-tab="logs">IP KAYITLARI</button>
-            </div>
-
-            <div class="tab-panel" data-panel="media">
+            <div class="tab-panel" data-panel="media" hidden>
             <div class="stats-row">
                 <div class="stat-card"><div class="stat-card-label">TOPLAM MEDYA</div><div class="stat-card-value" id="statCount">0</div></div>
                 <div class="stat-card"><div class="stat-card-label">TOPLAM BOYUT</div><div class="stat-card-value" id="statSize">0 KB</div></div>
@@ -136,12 +194,19 @@
                 </div>
             </div>
 
-            <!-- Yönetim kadrosu -->
-            <div class="team-admin">
-                <h3 class="panel-title">YÖNETİM KADROSU</h3>
+
+            </div>
+
+            <div class="tab-panel" data-panel="team" hidden>
+                <div class="admin-grid-split team-split">
+                    <div>
+                        <h3 class="panel-title">YENİ ÜYE EKLE</h3>
+
+                
                 <p class="reorder-note" id="discordNote">Discord ID girdiğinizde isim ve profil fotoğrafı otomatik çekilir.</p>
 
-                <div class="team-form">
+                
+                        <div class="team-form">
                     <div class="input-group">
                         <label for="teamDiscordId">DISCORD ID</label>
                         <input type="text" id="teamDiscordId" class="admin-input" inputmode="numeric" maxlength="20" placeholder="Örn: 123456789012345678">
@@ -165,8 +230,13 @@
                     <button type="button" class="admin-btn" id="teamAddBtn">ÜYE EKLE</button>
                 </div>
 
-                <div class="media-manager-panel team-list" id="teamList"></div>
-            </div>
+                
+                    </div>
+                    <div>
+                        <h3 class="panel-title">KADRO LİSTESİ</h3>
+                        <div class="media-manager-panel team-list" id="teamList"></div>
+                    </div>
+                </div>
             </div>
 
             <div class="tab-panel" data-panel="news" hidden>
@@ -228,7 +298,6 @@
                 </div>
             </div>
 
-            <!-- Ziyaret istatistikleri -->
             <div class="tab-panel" data-panel="stats" hidden>
                 <div class="stats-row" id="visitCards">
                     <div class="stat-card"><div class="stat-card-label">SON 24 SAAT</div><div class="stat-card-value" data-card="day">—</div><div class="stat-card-sub" data-card-sub="day"></div></div>
@@ -265,7 +334,6 @@
                 <p class="stats-note" id="statsNote"></p>
             </div>
 
-            <!-- IP kayıtları -->
             <div class="tab-panel" data-panel="logs" hidden>
                 <h3 class="panel-title">YÖNETİM GİRİŞ DENEMELERİ</h3>
                 <div class="stats-row stats-row-3">
@@ -306,6 +374,7 @@
                         <tbody id="ipBody"></tbody>
                     </table>
                 </div>
+            </div>
             </div>
         </section>
     </main>
@@ -385,6 +454,7 @@
     <script src="../js/admin.js"></script>
     <script src="../js/admin-team.js"></script>
     <script src="../js/admin-announce.js"></script>
+    <script src="../js/admin-overview.js"></script>
     <script src="../js/admin-stats.js"></script>
 </body>
 </html>

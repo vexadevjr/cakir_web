@@ -71,6 +71,7 @@
         });
         document.querySelectorAll(".tab-panel").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== name; });
         activeTab = name;
+        document.dispatchEvent(new CustomEvent("admin:tab", { detail: name }));
         if (name === "stats") loadOverview();
         if (name === "logs") { loadLogins(); loadVisitors(); }
     }
@@ -308,5 +309,5 @@
     $("ipSearch").addEventListener("input", renderVisitors);
 
     // Oturum açılınca medya sekmesiyle başlanır
-    document.addEventListener("admin:ready", function () { showTab("media"); });
+    document.addEventListener("admin:ready", function () { showTab("overview"); });
 })();
