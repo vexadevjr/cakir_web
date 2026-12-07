@@ -41,7 +41,7 @@ a.logo-area:focus-visible { outline: 2px solid var(--text-0); outline-offset: 4p
 
 /* Şirket ismi */
 .logo-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     color: var(--text-0);
     font-weight: 700;
     font-size: 1rem;
@@ -58,7 +58,7 @@ a.logo-area:focus-visible { outline: 2px solid var(--text-0); outline-offset: 4p
 }
 
 .nav-links a {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-weight: 700; 
     text-transform: uppercase;
     font-size: 0.8rem;
@@ -154,7 +154,7 @@ html.i18n-pending body { visibility: hidden; }
     background: transparent;
     border: 1px solid var(--line);
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -191,7 +191,7 @@ html.i18n-pending body { visibility: hidden; }
     border: none;
     border-bottom: 1px solid var(--bg-3);
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 1px;
@@ -250,7 +250,7 @@ html.i18n-pending body { visibility: hidden; }
     background: transparent;
     border: 1px solid var(--line);
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 1px;

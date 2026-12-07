@@ -14,7 +14,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 .gallery-subtitle {
     font-size: 1.1rem;
     color: var(--muted);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     letter-spacing: 1px;
     margin-top: 10px;
     font-weight: 500;
@@ -65,7 +65,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 }
 
 .matrix-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-0);
@@ -75,7 +75,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 }
 
 .matrix-meta {
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--muted);
@@ -95,7 +95,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 .gallery-state {
     grid-column: 1 / -1;
     padding: 60px 0;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.8rem;
     letter-spacing: 2px;
     color: var(--muted);
@@ -141,7 +141,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
     background: transparent;
     border: none;
     color: var(--muted);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 900;
     cursor: pointer;
@@ -159,7 +159,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 }
 
 .visor-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     color: var(--text-0);
     font-size: 1rem;
     font-weight: 900;
@@ -171,7 +171,7 @@ body { padding-top: 75px; background-color: var(--bg-0); }
 }
 
 .visor-desc {
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
     color: var(--text-2);
     font-size: 0.95rem;
     font-weight: 600;

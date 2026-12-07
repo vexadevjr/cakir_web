@@ -81,7 +81,7 @@ html {
 body {
     background-color: var(--bg-3); /* Şirket antrasit siyahı */
     color: var(--text-body); 
-    font-family: 'Rajdhani', sans-serif; /* Düz metin fontu */
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif; /* Düz metin fontu */
     overflow-x: hidden;
     line-height: 1.5;
     letter-spacing: 0.5px;
@@ -109,7 +109,7 @@ img {
 }
 
 .content-section h2 {
-    font-family: 'Orbitron', sans-serif; /* Keskin endüstriyel başlıklar */
+    font-family: 'Montserrat', 'Segoe UI', sans-serif; /* Keskin endüstriyel başlıklar */
     font-size: 2rem;
     color: var(--text-0);
     margin-bottom: 25px;
@@ -166,7 +166,7 @@ img {
 
 /* Metalik şirket başlığı */
 .metallic-text {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 3.8rem; 
     font-weight: 900; 
     text-transform: uppercase;
@@ -201,7 +201,7 @@ img {
 
 /* Alt başlık */
 .hero-subtext {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 1rem; 
     color: var(--text-4); 
     font-weight: 700; 
@@ -218,7 +218,7 @@ img {
 
 /* Şirket profili butonu */
 .btn-more {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     border: 2px solid var(--muted);
     background: transparent;
     color: var(--text-0);
@@ -255,7 +255,7 @@ img {
 }
 
 .panel-btn {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 2px;
@@ -352,7 +352,7 @@ img {
     background: transparent;
     border: none;
     color: var(--muted);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 900;
     letter-spacing: 1px;
@@ -364,7 +364,7 @@ img {
 
 .hero-left-panel .panel-header,
 .hero-right-panel .panel-header {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--text-0);
@@ -377,7 +377,7 @@ img {
 
 .hero-left-panel .panel-desc,
 .hero-right-panel .panel-desc {
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--text-4); 
@@ -406,7 +406,7 @@ img {
 
 .panel-gallery-empty {
     grid-column: 1 / -1;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.65rem;
     letter-spacing: 1.5px;
     color: var(--muted);
@@ -428,7 +428,7 @@ img {
 .gallery-preview-box:hover { border-color: var(--text-0); }
 
 .panel-gallery-btn {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -466,13 +466,13 @@ img {
 }
 .panel-open-btn.btn-visible { left: 0; }
 .panel-open-btn .open-arrow {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 900;
     color: var(--text-0);
 }
 .panel-open-btn .open-text {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--text-2);
@@ -498,7 +498,7 @@ img {
 
 .stat-row-value {
     display: block;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 1.4rem;
     font-weight: 900;
     letter-spacing: 1px;
@@ -665,7 +665,7 @@ img {
 
 .privacy-notice-link {
     flex-shrink: 0;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -680,7 +680,7 @@ img {
 .privacy-notice-btn {
     flex-shrink: 0;
     padding: 10px 22px;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 1.5px;

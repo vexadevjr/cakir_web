@@ -58,6 +58,7 @@ app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: tr
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/media', require('./routes/media'));
 app.use('/api/team', require('./routes/team'));
+app.use('/api/announcements', require('./routes/announcements'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Kaynak bulunamadı.' }));

@@ -9,7 +9,7 @@
     <link rel="icon" type="image/webp" href="../images/cakir_logo1.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/navbar.css">
     <link rel="stylesheet" href="../css/admin.css">
@@ -55,8 +55,8 @@
         <section class="dashboard-box" id="dashBox" hidden>
             <div class="dash-header">
                 <div>
-                    <h2 class="dash-title">MEDYA YÖNETİM MERKEZİ</h2>
-                    <p class="dash-subtitle">Galeriye görsel ekleyin, düzenleyin ve sıralayın.</p>
+                    <h2 class="dash-title">YÖNETİM KONSOLU</h2>
+                    <p class="dash-subtitle">Site içeriğini, duyuruları ve istatistikleri tek yerden yönetin.</p>
                 </div>
                 <div class="dash-user">
                     <span class="user-chip" id="userChip"></span>
@@ -65,7 +65,8 @@
             </div>
 
             <div class="admin-tabs" role="tablist">
-                <button type="button" class="admin-tab is-active" role="tab" data-tab="media">MEDYA YÖNETİMİ</button>
+                <button type="button" class="admin-tab is-active" role="tab" data-tab="media">MEDYA VE KADRO</button>
+                <button type="button" class="admin-tab" role="tab" data-tab="news">DUYURU YÖNETİMİ</button>
                 <button type="button" class="admin-tab" role="tab" data-tab="stats">ZİYARET İSTATİSTİKLERİ</button>
                 <button type="button" class="admin-tab" role="tab" data-tab="logs">IP KAYITLARI</button>
             </div>
@@ -166,6 +167,65 @@
 
                 <div class="media-manager-panel team-list" id="teamList"></div>
             </div>
+            </div>
+
+            <div class="tab-panel" data-panel="news" hidden>
+                <div class="stats-row stats-row-3">
+                    <div class="stat-card"><div class="stat-card-label">DUYURULAR</div><div class="stat-card-value" id="newsCountDuyuru">0</div></div>
+                    <div class="stat-card"><div class="stat-card-label">KONVOYLAR</div><div class="stat-card-value" id="newsCountKonvoy">0</div></div>
+                    <div class="stat-card"><div class="stat-card-label">ETKİNLİKLER</div><div class="stat-card-value" id="newsCountEtkinlik">0</div></div>
+                </div>
+                <div class="admin-grid-split">
+                    <div>
+                        <h3 class="panel-title" id="newsFormTitle">YENİ KAYIT EKLE</h3>
+                        <div class="input-group">
+                            <label for="newsType">TÜR</label>
+                            <select id="newsType" class="admin-input">
+                                <option value="duyuru">Duyuru</option>
+                                <option value="konvoy">Konvoy duyurusu</option>
+                                <option value="etkinlik">Etkinlik</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="newsTitle">BAŞLIK <span id="newsTitleCount">0/100</span></label>
+                            <input type="text" id="newsTitle" class="admin-input" maxlength="100">
+                        </div>
+                        <div class="input-group">
+                            <label for="newsBody">İÇERİK <span id="newsBodyCount">0/1000</span></label>
+                            <textarea id="newsBody" class="admin-input" maxlength="1000"></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label for="newsDate">TARİH VE SAAT <span>İSTEĞE BAĞLI</span></label>
+                            <input type="datetime-local" id="newsDate" class="admin-input">
+                        </div>
+                        <div class="input-group">
+                            <label for="newsLocation">KONUM / ROTA <span>İSTEĞE BAĞLI</span></label>
+                            <input type="text" id="newsLocation" class="admin-input" maxlength="80">
+                        </div>
+                        <div class="input-group">
+                            <label for="newsLink">BAĞLANTI <span>İSTEĞE BAĞLI</span></label>
+                            <input type="url" id="newsLink" class="admin-input" maxlength="300" placeholder="https://">
+                        </div>
+                        <label class="check-inline news-check"><input type="checkbox" id="newsPinned"> Listenin başında sabitle</label>
+                        <label class="check-inline news-check"><input type="checkbox" id="newsPublished" checked> Sitede yayınla</label>
+                        <div class="modal-actions news-actions">
+                            <button type="button" class="admin-btn admin-btn-ghost" id="newsCancel" hidden>VAZGEÇ</button>
+                            <button type="button" class="admin-btn" id="newsSave">KAYDET</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="panel-title">KAYITLAR</h3>
+                        <div class="library-toolbar">
+                            <select id="newsFilter" class="admin-input" aria-label="Türe göre filtrele">
+                                <option value="">Tüm türler</option>
+                                <option value="duyuru">Duyuru</option>
+                                <option value="konvoy">Konvoy</option>
+                                <option value="etkinlik">Etkinlik</option>
+                            </select>
+                        </div>
+                        <div class="media-manager-panel" id="newsList"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Ziyaret istatistikleri -->
@@ -324,6 +384,7 @@
     <script src="../js/theme.js"></script>
     <script src="../js/admin.js"></script>
     <script src="../js/admin-team.js"></script>
+    <script src="../js/admin-announce.js"></script>
     <script src="../js/admin-stats.js"></script>
 </body>
 </html>

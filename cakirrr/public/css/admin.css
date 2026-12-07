@@ -32,7 +32,7 @@ body {
 }
 
 .login-box h3 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     letter-spacing: 2px;
     margin-bottom: 8px;
     color: var(--text-0);
@@ -58,7 +58,7 @@ body {
 .input-group { margin-bottom: 18px; text-align: left; }
 
 .input-group label {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.65rem;
     color: var(--muted);
     letter-spacing: 1.5px;
@@ -74,7 +74,7 @@ body {
     border: 1px solid var(--line);
     padding: 12px 15px;
     color: var(--text-0);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: 'Source Sans 3', 'Segoe UI', sans-serif;
     font-size: 1rem;
     font-weight: 600;
     border-radius: 0;
@@ -90,7 +90,7 @@ select.admin-input { cursor: pointer; }
     border: 1px solid var(--text-0);
     color: var(--bg-0);
     padding: 14px 0;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 0.8rem;
     letter-spacing: 2px;
@@ -137,7 +137,7 @@ select.admin-input { cursor: pointer; }
 }
 
 .dash-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     letter-spacing: 3px;
     color: var(--text-0);
     font-size: 1.1rem;
@@ -155,7 +155,7 @@ select.admin-input { cursor: pointer; }
 .dash-user { display: flex; align-items: center; gap: 14px; }
 
 .user-chip {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -184,7 +184,7 @@ select.admin-input { cursor: pointer; }
 }
 
 .stat-card .stat-card-label {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -193,7 +193,7 @@ select.admin-input { cursor: pointer; }
 
 .stat-card .stat-card-value {
     margin-top: 6px;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--text-0);
@@ -208,7 +208,7 @@ select.admin-input { cursor: pointer; }
 }
 
 .panel-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     color: var(--text-0);
     letter-spacing: 1.5px;
@@ -239,7 +239,7 @@ select.admin-input { cursor: pointer; }
 .dropzone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 
 .dropzone-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -322,7 +322,7 @@ select.admin-input { cursor: pointer; }
 .item-details { flex: 1; min-width: 0; text-align: left; }
 
 .item-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--text-0);
@@ -344,7 +344,7 @@ select.admin-input { cursor: pointer; }
 }
 
 .badge {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.55rem;
     font-weight: 700;
     letter-spacing: 1px;
@@ -360,7 +360,7 @@ select.admin-input { cursor: pointer; }
     background-color: var(--bg-3);
     border: 1px solid var(--line);
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.65rem;
     font-weight: 700;
     padding: 7px 10px;
@@ -374,7 +374,7 @@ select.admin-input { cursor: pointer; }
 
 .empty-state {
     padding: 50px 10px;
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     letter-spacing: 2px;
     color: var(--muted);
@@ -406,7 +406,7 @@ select.admin-input { cursor: pointer; }
 }
 
 .admin-modal-box h4 {
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.85rem;
     letter-spacing: 2px;
     color: var(--text-0);
@@ -532,7 +532,7 @@ select.admin-input { cursor: pointer; }
     border: none;
     border-bottom: 3px solid transparent;
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -548,7 +548,7 @@ select.admin-input { cursor: pointer; }
 .stats-row-3 { grid-template-columns: repeat(3, 1fr); }
 .stat-card-sub { margin-top: 4px; font-size: 0.9rem; font-weight: 600; color: var(--text-2); min-height: 18px; }
 .stat-card-warn { border-left-color: #ff3333; }
-.stat-card-mono { font-family: 'Rajdhani', monospace; font-size: 1.05rem; word-break: break-all; }
+.stat-card-mono { font-family: 'Source Sans 3', 'Segoe UI', sans-serif; font-size: 1.05rem; word-break: break-all; }
 
 /* ---------- Grafik ---------- */
 .chart-head {
@@ -570,7 +570,7 @@ select.admin-input { cursor: pointer; }
     border: none;
     border-right: 1px solid var(--line);
     color: var(--text-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -606,13 +606,13 @@ select.admin-input { cursor: pointer; }
 .chart-svg { display: block; width: 100%; height: auto; }
 .chart-grid { stroke: var(--line-soft); stroke-width: 1; }
 .chart-axis { stroke: var(--line); stroke-width: 1; }
-.chart-text { fill: var(--muted); font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 600; }
+.chart-text { fill: var(--muted); font-family: 'Source Sans 3', 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; }
 .chart-bar { fill: var(--text-2); opacity: 0.5; transition: opacity 0.15s; }
 .chart-bar.is-hover { opacity: 0.85; }
 .chart-line { fill: none; stroke: var(--text-0); stroke-width: 2; stroke-linejoin: round; }
 .chart-dot { fill: var(--bg-0); stroke: var(--text-0); stroke-width: 2; }
 .chart-hit { fill: transparent; cursor: crosshair; }
-.chart-empty { fill: var(--muted); font-family: 'Orbitron', sans-serif; font-size: 12px; letter-spacing: 2px; }
+.chart-empty { fill: var(--muted); font-family: 'Montserrat', 'Segoe UI', sans-serif; font-size: 12px; letter-spacing: 2px; }
 
 .chart-tip {
     position: absolute;
@@ -630,7 +630,7 @@ select.admin-input { cursor: pointer; }
     color: var(--text-3);
 }
 
-.chart-tip strong { display: block; margin-bottom: 4px; color: var(--text-0); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 1px; }
+.chart-tip strong { display: block; margin-bottom: 4px; color: var(--text-0); font-family: 'Montserrat', 'Segoe UI', sans-serif; font-size: 0.65rem; letter-spacing: 1px; }
 
 /* ---------- Tablolar ---------- */
 .table-title { margin-top: 36px; }
@@ -659,7 +659,7 @@ select.admin-input { cursor: pointer; }
     top: 0;
     z-index: 1;
     background-color: var(--bg-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.6rem;
     letter-spacing: 1.5px;
     color: var(--text-2);
@@ -669,17 +669,17 @@ select.admin-input { cursor: pointer; }
     position: sticky;
     bottom: 0;
     background-color: var(--bg-2);
-    font-family: 'Orbitron', sans-serif;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--text-0);
 }
 
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.data-table .mono { font-family: 'Rajdhani', monospace; font-weight: 700; color: var(--text-0); letter-spacing: 0.5px; }
+.data-table .mono { font-family: 'Source Sans 3', 'Segoe UI', sans-serif; font-weight: 700; color: var(--text-0); letter-spacing: 0.5px; }
 .data-table tbody tr:hover { background-color: var(--bg-2); }
 .data-table .muted-cell { color: var(--muted); }
-.data-table .empty-row { text-align: center; padding: 30px; color: var(--muted); font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 2px; }
+.data-table .empty-row { text-align: center; padding: 30px; color: var(--muted); font-family: 'Montserrat', 'Segoe UI', sans-serif; font-size: 0.65rem; letter-spacing: 2px; }
 
 .badge.result-ok { color: #3ddc84; border-color: #3ddc84; }
 .badge.result-fail { color: #ff3333; border-color: #ff3333; }
@@ -709,7 +709,7 @@ select.admin-input { cursor: pointer; }
     border: 1px solid var(--line);
     cursor: pointer;
 }
-.color-picker .admin-input { font-family: 'Rajdhani', monospace; text-transform: lowercase; }
+.color-picker .admin-input { font-family: 'Source Sans 3', 'Segoe UI', sans-serif; text-transform: lowercase; }
 
 .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
@@ -740,4 +740,96 @@ select.admin-input { cursor: pointer; }
     .range-switch { width: 100%; }
     .range-btn { flex: 1; padding: 10px 4px; }
     .team-form { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   KURUMSAL YÖNETİM TEMASI (yan menülü düzen)
+   ========================================================================== */
+:root { --accent: #3b6fc4; --accent-soft: rgba(59, 111, 196, 0.14); --radius: 6px; }
+[data-theme="light"] { --accent: #2a5aa8; --accent-soft: rgba(42, 90, 168, 0.1); }
+
+.admin-wrapper { padding: 32px 20px 60px; }
+
+.dashboard-box,
+.login-box {
+    border-top: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, calc(0.55 * var(--shadow-k)));
+}
+
+.login-box { border-top: 3px solid var(--accent); }
+
+.dashboard-box {
+    width: 1280px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+}
+
+.dash-header {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 22px 32px;
+    background: linear-gradient(90deg, var(--accent-soft), transparent 70%);
+    border-bottom: 1px solid var(--line);
+}
+
+.dash-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 2px; }
+.dash-subtitle { font-weight: 500; }
+
+.admin-tabs {
+    grid-column: 1;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 20px 14px;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    background-color: rgba(var(--bg0-rgb), 0.55);
+    overflow: visible;
+}
+
+.admin-tab {
+    width: 100%;
+    margin: 0;
+    padding: 13px 16px;
+    text-align: left;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: var(--radius);
+    font-size: 0.7rem;
+    letter-spacing: 1.2px;
+}
+
+.admin-tab:hover { background-color: var(--bg-2); }
+.admin-tab.is-active { background-color: var(--accent-soft); border-left-color: var(--accent); color: var(--text-0); }
+
+.tab-panel { grid-column: 2; grid-row: 2; padding: 28px 32px 36px; min-width: 0; }
+
+.stat-card { border-radius: var(--radius); border-left-color: var(--accent); }
+.admin-input, .admin-btn, .ctrl-btn, .dropzone, .media-list-item, .data-table-wrap, .chart-wrap, .range-switch, .user-chip, .admin-modal-box, .toast { border-radius: var(--radius); }
+.admin-modal-box { border-top: 3px solid var(--accent); }
+.admin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.admin-btn { background-color: var(--accent); border-color: var(--accent); color: #ffffff; }
+.admin-btn:hover:not(:disabled) { background-color: transparent; color: var(--accent); }
+.admin-btn-ghost { background-color: transparent; border-color: var(--line); color: var(--text-2); }
+.admin-btn-ghost:hover:not(:disabled) { color: var(--text-0); border-color: var(--text-0); }
+.admin-btn-danger { background-color: #c0392b; border-color: #c0392b; color: #ffffff; }
+.admin-btn-danger:hover:not(:disabled) { background-color: transparent; color: #c0392b; }
+.range-btn.is-active { background: var(--accent); color: #ffffff; }
+.progress-bar { background-color: var(--accent); }
+.panel-title { font-size: 0.8rem; letter-spacing: 1.2px; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); }
+
+.news-check { display: flex; margin-bottom: 12px; }
+.news-actions { margin-top: 18px; }
+
+@media (max-width: 900px) {
+    .dashboard-box { grid-template-columns: 1fr; }
+    .admin-tabs { grid-column: 1; flex-direction: row; overflow-x: auto; padding: 10px 12px; border-right: none; border-bottom: 1px solid var(--line); }
+    .admin-tab { width: auto; border-left: none; border-bottom: 3px solid transparent; }
+    .admin-tab.is-active { border-bottom-color: var(--accent); }
+    .tab-panel { grid-column: 1; grid-row: auto; padding: 22px 16px 30px; }
+    .dash-header { padding: 18px 16px; }
 }

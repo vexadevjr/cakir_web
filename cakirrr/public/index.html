@@ -23,11 +23,12 @@
     <link rel="icon" type="image/webp" href="images/cakir_logo1.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/navbar.css">
     <link rel="stylesheet" href="css/modal.css">
     <link rel="stylesheet" href="css/sections.css">
+    <link rel="stylesheet" href="css/announcements.css">
     <script src="js/theme-boot.js"></script>
     <script src="js/i18n-boot.js"></script>
 </head>
@@ -46,6 +47,7 @@
 
         <ul class="nav-links" id="navLinks">
             <li><a href="#anasayfa">Ana Sayfa</a></li>
+            <li><a href="#duyurular">Duyurular</a></li>
             <li><a href="#hakkimizda">Hakkımızda</a></li>
             <li><a href="#sss">S.S.S.</a></li>
             <li><a href="pages/galeri.html">Galeri</a></li>
@@ -161,6 +163,31 @@
             </div>
         </div>
     </div>
+
+    <!-- Duyurular, konvoylar ve etkinlikler -->
+    <section id="duyurular" class="news-section">
+        <div class="news-inner">
+            <header class="news-head">
+                <span class="eyebrow">GÜNCEL</span>
+                <h2>DUYURULAR</h2>
+                <p class="about-lead">Şirket duyuruları, planlanan konvoylar ve yaklaşan etkinlikler.</p>
+            </header>
+            <div class="news-grid">
+                <div class="news-col" data-type="duyuru">
+                    <h3 class="section-label">DUYURULAR</h3>
+                    <div class="news-list" data-list="duyuru"></div>
+                </div>
+                <div class="news-col" data-type="konvoy">
+                    <h3 class="section-label">KONVOY DUYURULARI</h3>
+                    <div class="news-list" data-list="konvoy"></div>
+                </div>
+                <div class="news-col" data-type="etkinlik">
+                    <h3 class="section-label">ETKİNLİKLER</h3>
+                    <div class="news-list" data-list="etkinlik"></div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Hakkımızda -->
     <section id="hakkimizda" class="about-section">
@@ -323,6 +350,7 @@
     <script src="js/nav.js"></script>
     <script src="js/modal.js"></script>
     <script src="js/home.js"></script>
+    <script src="js/announcements.js"></script>
     <script src="js/notice.js"></script>
 </body>
 </html>
