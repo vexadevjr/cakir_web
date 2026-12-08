@@ -12,8 +12,12 @@ const announcementSchema = new mongoose.Schema(
     eventDate: { type: Date },
     location: { type: String, trim: true, maxlength: 80, default: '' },
     link: { type: String, trim: true, maxlength: 300, default: '' },
-    // Kapak görseli: galerideki bir medya kaydı
-    cover: { type: mongoose.Schema.Types.ObjectId, ref: 'Media', default: null },
+    // Kapak görseli (WebP olarak saklanır); ikili veri sorgularda varsayılan olarak dışarıda tutulur
+    cover: {
+      data: { type: Buffer, select: false },
+      contentType: { type: String },
+    },
+    coverVersion: { type: Date, default: null },
     pinned: { type: Boolean, default: false },
     published: { type: Boolean, default: true },
   },
@@ -31,14 +35,14 @@ announcementSchema.methods.toPublic = function toPublic() {
     eventDate: this.eventDate || null,
     location: this.location,
     link: this.link,
-    cover: this.cover ? `/api/media/${this.cover}/thumb` : '',
+    cover: this.coverVersion ? `/api/announcements/${this._id}/cover?v=${this.coverVersion.getTime()}` : '',
     pinned: this.pinned,
     createdAt: this.createdAt,
   };
 };
 
 announcementSchema.methods.toAdmin = function toAdmin() {
-  return { ...this.toPublic(), coverId: this.cover ? this.cover.toString() : '', published: this.published, updatedAt: this.updatedAt };
+  return { ...this.toPublic(), published: this.published, updatedAt: this.updatedAt };
 };
 
 module.exports = { Announcement: mongoose.model('Announcement', announcementSchema), TYPES };

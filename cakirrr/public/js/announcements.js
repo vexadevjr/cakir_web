@@ -1,12 +1,9 @@
-// Ana sayfa: yana kaydırılabilir duyuru ve etkinlik şeritleri
+// Ana sayfa: yana kaydırılabilir duyuru ve etkinlik listeleri
 (function () {
     "use strict";
 
-    var EMPTY = { duyuru: "Şu an yayında duyuru yok.", etkinlik: "Yaklaşan etkinlik yok." };
-    var FALLBACK_COVER = "images/cakir_banner1.webp";
-    var ICON_TIME = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-    var ICON_PIN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-    var data = null;
+    var EMPTY = { duyuru: "Yayında duyuru bulunmamaktadır.", etkinlik: "Planlanmış etkinlik bulunmamaktadır." };
+        var data = null;
 
     function t(s) { return window.I18N ? window.I18N.t(s) : s; }
     function locale() { return window.I18N ? window.I18N.locale : "tr-TR"; }
@@ -18,15 +15,6 @@
         return n;
     }
 
-    function metaRow(icon, text) {
-        var row = el("div", "news-meta-row");
-        var i = el("span");
-        i.innerHTML = icon; // yalnızca sabit SVG
-        row.appendChild(i);
-        row.appendChild(el("span", "", text));
-        return row;
-    }
-
     function safeHref(url) {
         try {
             var u = new URL(url);
@@ -34,42 +22,43 @@
         } catch (e) { return ""; }
     }
 
+    function fact(list, label, value) {
+        list.appendChild(el("dt", "", t(label)));
+        list.appendChild(el("dd", "", value));
+    }
+
     function buildCard(item) {
-        var when = new Date(item.eventDate || item.createdAt);
         var isEvent = item.type === "etkinlik";
+        var when = new Date(item.eventDate || item.createdAt);
         var past = isEvent && item.eventDate && when.getTime() < Date.now();
 
         var card = el("article", "news-card" + (past ? " is-past" : ""));
-
-        var cover = el("div", "news-cover");
-        cover.style.backgroundImage = "url('" + (item.cover || FALLBACK_COVER) + "')";
-        var badges = el("div", "news-badges");
-        badges.appendChild(el("span", "news-badge is-strong", t(isEvent ? "ETKİNLİK" : "DUYURU")));
-        if (item.pinned) badges.appendChild(el("span", "news-badge", t("SABİT")));
-        if (past) badges.appendChild(el("span", "news-badge", t("TAMAMLANDI")));
-        cover.appendChild(badges);
-
-        var date = el("div", "news-date");
-        date.appendChild(el("b", "", String(when.getDate())));
-        date.appendChild(el("span", "", when.toLocaleDateString(locale(), { month: "short" })));
-        cover.appendChild(date);
+        var cover = el("div", "news-cover" + (item.cover ? "" : " is-empty"));
+        cover.style.backgroundImage = "url('" + (item.cover || "images/cakir_logo1.webp") + "')";
+        if (!item.cover) cover.style.backgroundPosition = "center";
         card.appendChild(cover);
 
         var body = el("div", "news-card-body");
+        var kicker = [t(isEvent ? "Etkinlik" : "Duyuru")];
+        if (item.pinned) kicker.push(t("Öne çıkan"));
+        if (past) kicker.push(t("Tamamlandı"));
+        body.appendChild(el("div", "news-kicker", kicker.join(" · ")));
         body.appendChild(el("h4", "news-title", item.title));
         if (item.body) body.appendChild(el("p", "news-body", item.body));
 
-        var meta = el("div", "news-meta");
-        var opts = isEvent && item.eventDate
-            ? { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }
-            : { day: "numeric", month: "long", year: "numeric" };
-        meta.appendChild(metaRow(ICON_TIME, when.toLocaleString(locale(), opts)));
-        if (item.location) meta.appendChild(metaRow(ICON_PIN, item.location));
-        body.appendChild(meta);
+        var facts = el("dl", "news-facts");
+        if (isEvent && item.eventDate) {
+            fact(facts, "Tarih", when.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }));
+            fact(facts, "Saat", when.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }));
+        } else {
+            fact(facts, "Yayın", when.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }));
+        }
+        if (item.location) fact(facts, "Konum", item.location);
+        body.appendChild(facts);
 
         var href = item.link ? safeHref(item.link) : "";
         if (href) {
-            var a = el("a", "news-link", t("DETAYLARI GÖRÜNTÜLE"));
+            var a = el("a", "news-link", t("Ayrıntılar"));
             a.href = href;
             a.target = "_blank";
             a.rel = "noopener noreferrer";

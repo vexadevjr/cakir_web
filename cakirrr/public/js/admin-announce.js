@@ -3,8 +3,14 @@
     "use strict";
 
     var LABELS = { duyuru: "Duyuru", etkinlik: "Etkinlik" };
+    var MAX_BYTES = 8 * 1024 * 1024;
+    var ALLOWED = ["image/jpeg", "image/png", "image/webp"];
     var items = [];
     var editingId = null;
+    var pendingFile = null;
+    var currentCover = "";
+    var previewUrl = null;
+    var pendingDelete = null;
 
     function $(id) { return document.getElementById(id); }
     function core() { return window.cakirAdmin; }
@@ -34,47 +40,53 @@
         $("newsBodyCount").textContent = $("newsBody").value.length + "/1000";
     }
 
+    // ---------- Kapak görseli ----------
     function updateCover() {
-        var id = $("newsCover").value;
+        if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+        var url = "";
+        if (pendingFile) url = previewUrl = URL.createObjectURL(pendingFile);
+        else if (currentCover && !$("newsCoverRemove").checked) url = currentCover;
         var box = $("newsCoverPreview");
-        box.hidden = !id;
-        if (id) box.style.backgroundImage = "url('/api/media/" + encodeURIComponent(id) + "/thumb')";
+        box.hidden = !url;
+        box.style.backgroundImage = url ? "url('" + url + "')" : "";
+        $("newsDropTitle").textContent = pendingFile ? pendingFile.name.toUpperCase() : url ? "GÖRSELİ DEĞİŞTİR" : "GÖRSEL SEÇİN";
+        $("newsDropNote").textContent = pendingFile ? "Kaydedince WebP olarak yüklenecek" : "Otomatik WebP formatına çevrilir";
+        $("newsCoverRemoveWrap").hidden = !currentCover || Boolean(pendingFile);
     }
 
-    function loadCovers() {
-        return core().api("/api/media").then(function (media) {
-            var select = $("newsCover");
-            var current = select.value;
-            while (select.options.length > 1) select.remove(1);
-            media.forEach(function (m) {
-                var o = document.createElement("option");
-                o.value = m.id;
-                o.textContent = m.title;
-                select.appendChild(o);
-            });
-            select.value = current;
-            updateCover();
-        }).catch(function () { /* kapak seçimi isteğe bağlıdır */ });
+    function setCoverFile(file) {
+        if (!file) return;
+        if (ALLOWED.indexOf(file.type) === -1) return core().toast("Desteklenmeyen dosya türü.", "error");
+        if (file.size > MAX_BYTES) return core().toast("Dosya 8 MB sınırını aşıyor.", "error");
+        pendingFile = file;
+        $("newsCoverRemove").checked = false;
+        updateCover();
     }
 
+    function resetCover(cover) {
+        pendingFile = null;
+        currentCover = cover || "";
+        $("newsCoverFile").value = "";
+        $("newsCoverRemove").checked = false;
+        updateCover();
+    }
+
+    // ---------- Form ----------
     function resetForm() {
         editingId = null;
         ["newsTitle", "newsBody", "newsDate", "newsLocation", "newsLink"].forEach(function (id) { $(id).value = ""; });
         $("newsType").value = "duyuru";
-        $("newsCover").value = "";
-        updateCover();
         $("newsPinned").checked = false;
         $("newsPublished").checked = true;
         $("newsFormTitle").textContent = "YENİ KAYIT EKLE";
         $("newsCancel").hidden = true;
+        resetCover("");
         updateCounters();
     }
 
     function fillForm(item) {
         editingId = item.id;
         $("newsType").value = item.type;
-        $("newsCover").value = item.coverId || "";
-        updateCover();
         $("newsTitle").value = item.title;
         $("newsBody").value = item.body || "";
         $("newsDate").value = toLocalInput(item.eventDate);
@@ -84,6 +96,7 @@
         $("newsPublished").checked = item.published;
         $("newsFormTitle").textContent = "KAYDI DÜZENLE";
         $("newsCancel").hidden = false;
+        resetCover(item.cover);
         updateCounters();
         $("newsTitle").focus();
     }
@@ -98,9 +111,14 @@
             .catch(function (err) { core().toast(err.message, "error"); });
     }
 
+    // ---------- Liste ----------
     function buildRow(item) {
         var el = core().el;
         var row = el("div", "media-list-item");
+        var preview = el("div", "item-preview");
+        if (item.cover) preview.style.backgroundImage = "url('" + item.cover + "')";
+        row.appendChild(preview);
+
         var details = el("div", "item-details");
         details.appendChild(el("div", "item-title", item.title));
         var meta = el("div", "item-meta");
@@ -142,6 +160,7 @@
             .catch(function (err) { core().toast(err.message, "error"); });
     }
 
+    // ---------- Kaydet ----------
     $("newsSave").addEventListener("click", function () {
         var title = $("newsTitle").value.trim();
         if (!title) return core().toast("Başlık boş bırakılamaz.", "error");
@@ -153,16 +172,32 @@
             eventDate: date ? new Date(date).toISOString() : null,
             location: $("newsLocation").value.trim(),
             link: $("newsLink").value.trim(),
-            coverId: $("newsCover").value,
             pinned: $("newsPinned").checked,
             published: $("newsPublished").checked
         };
         var btn = $("newsSave");
+        var wasEditing = Boolean(editingId);
+        var file = pendingFile;
+        var removeCover = $("newsCoverRemove").checked;
+        var path = "/api/announcements" + (wasEditing ? "/" + encodeURIComponent(editingId) : "");
         btn.disabled = true;
-        var path = "/api/announcements" + (editingId ? "/" + encodeURIComponent(editingId) : "");
-        core().api(path, { method: editingId ? "PATCH" : "POST", body: body })
+
+        core().api(path, { method: wasEditing ? "PATCH" : "POST", body: body })
             .then(function (saved) {
-                items = editingId ? items.map(function (i) { return i.id === saved.id ? saved : i; }) : [saved].concat(items);
+                var coverPath = "/api/announcements/" + encodeURIComponent(saved.id) + "/cover";
+                if (file) {
+                    var form = new FormData();
+                    form.append("image", file);
+                    return core().upload(coverPath, "PUT", form).catch(function (err) {
+                        core().toast("Kayıt kaydedildi ancak görsel yüklenemedi: " + err.message, "error");
+                        return saved;
+                    });
+                }
+                if (removeCover && wasEditing) return core().api(coverPath, { method: "DELETE" });
+                return saved;
+            })
+            .then(function (saved) {
+                items = wasEditing ? items.map(function (i) { return i.id === saved.id ? saved : i; }) : [saved].concat(items);
                 resetForm();
                 render();
                 core().toast("Kayıt kaydedildi.");
@@ -173,20 +208,19 @@
 
     $("newsCancel").addEventListener("click", resetForm);
     $("newsFilter").addEventListener("change", render);
-    $("newsCover").addEventListener("change", updateCover);
-    document.addEventListener("admin:tab", function (e) { if (e.detail === "news") loadCovers(); });
     $("newsTitle").addEventListener("input", updateCounters);
     $("newsBody").addEventListener("input", updateCounters);
+    $("newsCoverFile").addEventListener("change", function (e) { setCoverFile(e.target.files[0]); });
+    $("newsCoverRemove").addEventListener("change", updateCover);
 
-    // Silme onayı: ortak pencere yeniden kullanılır
-    var pendingDelete = null;
+    // ---------- Silme (ortak onay penceresi yeniden kullanılır) ----------
     function openDelete(item) {
         pendingDelete = item;
         $("deleteText").textContent = "“" + item.title + "” kalıcı olarak silinecek. Bu işlem geri alınamaz.";
         $("deleteModal").hidden = false;
     }
 
-    // Medya modülünün silme düğmesinden önce çalışır; yalnızca duyuru bekliyorsa devralır
+    // Yakalama aşamasında çalışır; yalnızca duyuru silme bekliyorsa devralır
     $("deleteConfirm").addEventListener("click", function (e) {
         if (!pendingDelete) return;
         e.stopImmediatePropagation();

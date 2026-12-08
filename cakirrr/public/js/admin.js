@@ -57,8 +57,20 @@
         });
     }
 
-    // Kadro modülü bu yardımcıları kullanır
-    window.cakirAdmin = { api: api, toast: toast, el: el };
+    // Dosya gönderimi (multipart); CSRF belirteci otomatik eklenir
+    function upload(path, method, form) {
+        return fetch(path, { method: method, headers: { Accept: "application/json", "X-CSRF-Token": csrf }, credentials: "same-origin", body: form })
+            .then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                    if (res.status === 401) showLogin();
+                    if (!res.ok) throw new Error(data.error || "Yükleme başarısız oldu.");
+                    return data;
+                });
+            });
+    }
+
+    // Diğer modüller bu yardımcıları kullanır
+    window.cakirAdmin = { api: api, upload: upload, toast: toast, el: el };
 
     // ---------- Oturum ----------
     function showLogin() {

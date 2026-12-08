@@ -256,9 +256,14 @@
                             </select>
                         </div>
                         <div class="input-group">
-                            <label for="newsCover">KAPAK GÖRSELİ <span>GALERİDEN</span></label>
-                            <select id="newsCover" class="admin-input"><option value="">Varsayılan (şirket görseli)</option></select>
-                            <div class="cover-preview" id="newsCoverPreview" hidden></div>
+                            <label>KAPAK GÖRSELİ <span>JPG · PNG · WEBP / EN FAZLA 8 MB</span></label>
+                            <div class="dropzone dropzone-sm" id="newsDrop">
+                                <div class="dropzone-preview" id="newsCoverPreview" hidden></div>
+                                <span class="dropzone-title" id="newsDropTitle">GÖRSEL SEÇİN</span>
+                                <span class="dropzone-note" id="newsDropNote">Otomatik WebP formatına çevrilir</span>
+                                <input type="file" id="newsCoverFile" accept="image/jpeg,image/png,image/webp">
+                            </div>
+                            <label class="check-inline news-check" id="newsCoverRemoveWrap" hidden><input type="checkbox" id="newsCoverRemove"> Mevcut görseli kaldır</label>
                         </div>
                         <div class="input-group">
                             <label for="newsTitle">BAŞLIK <span id="newsTitleCount">0/100</span></label>

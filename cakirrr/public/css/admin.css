@@ -914,3 +914,5 @@ select.admin-input { cursor: pointer; }
 }
 
 .cover-preview { height: 120px; margin-top: 10px; background-size: cover; background-position: center; border: 1px solid var(--line); }
+.dropzone-sm { min-height: 110px; }
+.dropzone-sm .dropzone-preview { height: 110px; }
