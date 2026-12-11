@@ -96,7 +96,7 @@
         details.appendChild(el("div", "item-title", m.name));
         var meta = el("div", "item-meta");
         meta.appendChild(el("span", "badge member-badge", m.role));
-        meta.appendChild(el("span", "", m.color.toUpperCase() + (m.colorSync ? " · Otomatik" : "")));
+        meta.appendChild(el("span", "", (m.colors && m.colors.length > 1 ? m.colors.join(" → ").toUpperCase() : m.color.toUpperCase()) + (m.colorSync ? " · Otomatik" : "")));
         meta.appendChild(el("span", "", m.discordId ? "Discord: " + (m.discordUsername || m.discordId) : "Discord bağlı değil"));
         details.appendChild(meta);
 
@@ -143,6 +143,34 @@
             .catch(function (err) { members = previous; render(); core().toast(err.message, "error"); });
     }
 
+    // ---------- Discord ID girilince isim, rütbe ve renk önizlemesi ----------
+    var lookupSeq = 0;
+    var autoRole = "";
+
+    function gradientText(colors) { return colors.length > 1 ? colors.join(" → ") : colors[0] || ""; }
+
+    function lookup() {
+        var id = $("teamDiscordId").value.trim();
+        var note = $("teamLookupNote");
+        if (!/^\d{17,20}$/.test(id)) { note.textContent = ""; return; }
+        var seq = ++lookupSeq;
+        note.textContent = "Discord bilgileri alınıyor...";
+        core().api("/api/team/lookup/" + encodeURIComponent(id))
+            .then(function (info) {
+                if (seq !== lookupSeq) return;
+                if (!$("teamName").value.trim()) $("teamName").value = info.name;
+                var roleBox = $("teamRole");
+                if (info.roleName && (!roleBox.value.trim() || roleBox.value === autoRole)) { roleBox.value = info.roleName; autoRole = info.roleName; }
+                if (info.color) addColor.set(info.color);
+                note.textContent = info.inGuild
+                    ? "Rol: " + (info.roleName || "—") + " · Renk: " + (gradientText(info.colors) || "renksiz") + ". Rütbeyi dilerseniz değiştirebilirsiniz."
+                    : "Kullanıcı sunucuda bulunamadı; rütbe ve rengi elle girin.";
+            })
+            .catch(function (err) { if (seq === lookupSeq) note.textContent = err.message; });
+    }
+
+    $("teamDiscordId").addEventListener("input", lookup);
+
     // ---------- Ekleme ----------
     $("teamAddBtn").addEventListener("click", function () {
         var btn = $("teamAddBtn");
@@ -153,7 +181,7 @@
             color: addColor.get(),
             colorSync: $("teamColorSync").checked
         };
-        if (!body.role) return core().toast("Lütfen bir rütbe girin.", "error");
+        if (!body.discordId && !body.role) return core().toast("Lütfen bir rütbe girin.", "error");
         if (!body.discordId && !body.name) return core().toast("Discord ID veya isim girin.", "error");
 
         btn.disabled = true;
@@ -162,6 +190,8 @@
                 members.push(created);
                 render();
                 ["teamDiscordId", "teamName", "teamRole"].forEach(function (id) { $(id).value = ""; });
+                $("teamLookupNote").textContent = "";
+                autoRole = "";
                 core().toast(created.name + " kadroya eklendi.");
             })
             .catch(function (err) { core().toast(err.message, "error"); })
@@ -186,6 +216,8 @@
         editColor.set(m.color);
         $("teamEditColorSync").checked = Boolean(m.colorSync);
         $("teamEditSyncWrap").hidden = !m.discordId;
+        $("teamEditRoleSync").checked = Boolean(m.roleSync);
+        $("teamEditRoleSyncWrap").hidden = !m.discordId;
         $("teamEditModal").hidden = false;
         $("teamEditName").focus();
     }
@@ -196,6 +228,8 @@
     }
 
     $("teamEditCancel").addEventListener("click", closeEdit);
+    // Rütbe elle değiştirilirse otomatik takip kapanır
+    $("teamEditRole").addEventListener("input", function () { $("teamEditRoleSync").checked = false; });
     $("teamEditModal").addEventListener("click", function (e) { if (e.target === this) closeEdit(); });
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !$("teamEditModal").hidden) closeEdit();
@@ -204,7 +238,8 @@
     $("teamEditSave").addEventListener("click", function () {
         var btn = $("teamEditSave");
         var sync = !$("teamEditSyncWrap").hidden && $("teamEditColorSync").checked;
-        var body = { name: $("teamEditName").value.trim(), role: $("teamEditRole").value.trim(), color: editColor.get(), colorSync: sync };
+        var roleSync = !$("teamEditRoleSyncWrap").hidden && $("teamEditRoleSync").checked;
+        var body = { name: $("teamEditName").value.trim(), role: $("teamEditRole").value.trim(), color: editColor.get(), colorSync: sync, roleSync: roleSync };
         if (!body.name || !body.role) return core().toast("İsim ve rütbe boş bırakılamaz.", "error");
         btn.disabled = true;
         core().api("/api/team/" + encodeURIComponent(editingId), { method: "PATCH", body: body })

@@ -232,3 +232,5 @@
     .modal-main-title { font-size: 1.3rem; letter-spacing: 3px; }
     .management-grid { grid-template-columns: 1fr; }
 }
+
+.discord-profile-card.has-gradient { border-image: var(--member-gradient) 1; }

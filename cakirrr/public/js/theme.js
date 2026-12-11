@@ -69,6 +69,17 @@
             var color = forTheme(el.getAttribute("data-color"), theme);
             el.style.setProperty("--member-color", color);
             el.style.setProperty("--member-glow", rgba(color, 0.22));
+            // Gradyan / holografik roller: virgülle ayrılmış 2-3 renk
+            var list = (el.getAttribute("data-colors") || "").split(",").filter(isHex);
+            if (list.length > 1) {
+                var stops = list.map(function (c) { return forTheme(c, theme); });
+                if (el.classList.contains("is-holo")) stops.push(stops[0]);
+                el.style.setProperty("--member-gradient", "linear-gradient(90deg, " + stops.join(", ") + ")");
+                el.classList.add("has-gradient");
+            } else {
+                el.style.removeProperty("--member-gradient");
+                el.classList.remove("has-gradient");
+            }
         });
     }
 

@@ -561,3 +561,19 @@
 
     .footer-right { justify-content: center; }
 }
+
+/* Gradyan ve holografik rol renkleri: --member-gradient (js/theme.js yazar) */
+.has-gradient .discord-name,
+.has-gradient .discord-role {
+    background-image: var(--member-gradient);
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+}
+.team-card.has-gradient { border-image: var(--member-gradient) 1; }
+.is-holo .discord-name,
+.is-holo .discord-role { background-size: 200% 100%; animation: holo-shift 6s linear infinite; }
+@keyframes holo-shift { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .is-holo .discord-name, .is-holo .discord-role { animation: none; } }

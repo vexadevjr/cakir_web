@@ -94,7 +94,7 @@ router.get('/', async (req, res, next) => {
         .sort({ eventDate: -1, createdAt: -1 })
         .limit(CALENDAR_PAST_LIMIT),
     ]);
-    res.set('Cache-Control', 'public, max-age=30');
+    res.set('Cache-Control', 'no-cache');
     res.json({ duyuru: duyuru.map((a) => a.toPublic()), etkinlik: upcoming.map((a) => a.toPublic()), gecmis: past.map((a) => a.toPublic()) });
   } catch (err) {
     next(err);

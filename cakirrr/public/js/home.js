@@ -121,6 +121,10 @@
         card.className = className;
         // Serbest renk: geçersizse nötr griye düşer; temaya uyarlama js/theme.js içinde yapılır
         card.setAttribute("data-color", window.CakirColor && window.CakirColor.isHex(member.color) ? member.color : "#6b737d");
+        if (Array.isArray(member.colors) && member.colors.length > 1) {
+            card.setAttribute("data-colors", member.colors.join(","));
+            if (member.holo) card.classList.add("is-holo");
+        }
 
         var img = document.createElement("img");
         img.className = "discord-avatar";

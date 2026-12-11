@@ -81,9 +81,11 @@ function baseUrl(req) {
 }
 
 // Ana sayfa: paylaşım önizlemesi (Open Graph) ve canonical için adres yerleştirilir
-const indexTemplate = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf8');
+const indexPath = path.join(publicDir, 'index.html');
+let indexTemplate = fs.readFileSync(indexPath, 'utf8');
 app.get(['/', '/index.html'], (req, res) => {
   res.set('Cache-Control', 'no-cache');
+  if (!config.isProd) indexTemplate = fs.readFileSync(indexPath, 'utf8');
   res.type('html').send(indexTemplate.split('__SITE_URL__').join(baseUrl(req)));
 });
 
@@ -116,7 +118,8 @@ app.use(
     maxAge: config.isProd ? '1h' : 0,
     // HTML her seferinde doğrulanır; böylece her sayfa açılışı sunucuya ulaşır ve ziyaret olarak sayılır
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.html')) res.set('Cache-Control', 'no-cache');
+      // HTML/JS/CSS her seferinde (ETag ile) doğrulanır; güncellemeler eski önbellekte takılı kalmaz
+      if (/\.(html|js|css)$/.test(filePath)) res.set('Cache-Control', 'no-cache');
     },
   })
 );

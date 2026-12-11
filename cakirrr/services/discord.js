@@ -80,31 +80,45 @@ async function guildRoles() {
   return rolesCache.map;
 }
 
-// Gelişmiş rol stilleri (sunucu takviyesiyle açılan) dahil birincil rol rengi; 0 = renksiz
-function roleColor(role) {
-  const raw = role.colors && Number.isInteger(role.colors.primary_color) ? role.colors.primary_color : role.color;
-  return Number.isInteger(raw) && raw > 0 && raw <= 0xffffff ? `#${raw.toString(16).padStart(6, '0')}` : null;
+const validColor = (n) => Number.isInteger(n) && n > 0 && n <= 0xffffff;
+const toHex = (n) => `#${n.toString(16).padStart(6, '0')}`;
+const SEPARATOR_ROLE = /^\s*[-_=~*•]{2,}/;
+
+// Düz renk için 1, gradyan için 2, holografik için 3 renk döner; renksiz rolde boş liste
+function roleColors(role) {
+  const c = role.colors || {};
+  const primary = validColor(c.primary_color) ? c.primary_color : role.color;
+  if (!validColor(primary)) return [];
+  return [primary, c.secondary_color, c.tertiary_color].filter(validColor).map(toHex);
 }
 
-// Discord'un kullanıcı adında gösterdiği renk: rengi olan en yüksek rol (takviyeci rolü dahil)
-async function fetchMemberColor(userId) {
-  if (!config.discordGuildId) return { found: false, color: null };
+// Rol adındaki "| " gibi süsleri temizler
+function cleanRoleName(name) {
+  const trimmed = String(name || '').trim();
+  const cleaned = trimmed.replace(/^[^\p{L}\p{N}]+/u, '').replace(/[^\p{L}\p{N}]+$/u, '');
+  return (cleaned || trimmed).slice(0, 40);
+}
+
+// Discord'un gösterdiği renk: rengi olan en yüksek rol (takviyeci rolü dahil).
+// Rütbe adı: ayırıcı ve bot/takviye rolleri hariç en yüksek rol.
+async function fetchMemberInfo(userId) {
+  const none = { found: false, color: null, colors: [], roleName: null };
+  if (!config.discordGuildId) return none;
   if (!ID_PATTERN.test(userId)) throw httpError(400, 'Discord ID yalnızca 17-20 haneli rakamlardan oluşmalıdır.');
   let member;
   try {
     member = await request(`/guilds/${config.discordGuildId}/members/${userId}`, 'Üye sunucuda bulunamadı.');
   } catch (err) {
-    if (err.status === 404) return { found: false, color: null };
+    if (err.status === 404) return none;
     throw err;
   }
   const roles = await guildRoles();
-  let best = null;
-  for (const id of member.roles || []) {
-    const role = roles.get(String(id));
-    const color = role && roleColor(role);
-    if (color && (!best || role.position > best.position)) best = { position: role.position, color };
-  }
-  return { found: true, color: best ? best.color : null };
+  const owned = (member.roles || []).map((id) => roles.get(String(id))).filter(Boolean);
+  const byPosition = (a, b) => b.position - a.position;
+  const colored = owned.filter((r) => roleColors(r).length).sort(byPosition)[0];
+  const top = owned.filter((r) => !r.managed && !SEPARATOR_ROLE.test(r.name)).sort(byPosition)[0];
+  const colors = colored ? roleColors(colored) : [];
+  return { found: true, color: colors[0] || null, colors, roleName: top ? cleanRoleName(top.name) : null };
 }
 
 // Rol başına üye sayıları; uç nokta yoksa üye listesi sayfalanarak sayılır
@@ -139,4 +153,4 @@ async function fetchGuildStats() {
   };
 }
 
-module.exports = { fetchProfile, fetchMemberColor, fetchGuildStats, isConfigured, statsConfigured, ID_PATTERN };
+module.exports = { fetchProfile, fetchMemberInfo, fetchGuildStats, isConfigured, statsConfigured, ID_PATTERN };

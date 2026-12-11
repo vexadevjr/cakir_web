@@ -210,14 +210,15 @@
                     <div class="input-group">
                         <label for="teamDiscordId">DISCORD ID</label>
                         <input type="text" id="teamDiscordId" class="admin-input" inputmode="numeric" maxlength="20" placeholder="Örn: 123456789012345678">
+                        <p class="reorder-note" id="teamLookupNote"></p>
                     </div>
                     <div class="input-group">
                         <label for="teamName">GÖRÜNEN İSİM <span>İSTEĞE BAĞLI</span></label>
                         <input type="text" id="teamName" class="admin-input" maxlength="40">
                     </div>
                     <div class="input-group">
-                        <label for="teamRole">RÜTBE</label>
-                        <input type="text" id="teamRole" class="admin-input" maxlength="40" placeholder="Örn: MODERATOR">
+                        <label for="teamRole">RÜTBE <span>BOŞSA DISCORD ROLÜNDEN</span></label>
+                        <input type="text" id="teamRole" class="admin-input" maxlength="40" placeholder="Discord rol adı otomatik gelir">
                     </div>
                     <div class="input-group color-group">
                         <label for="teamColor">RENK <span id="teamColorPreviewWrap"><span class="badge member-badge" id="teamColorPreview" data-color="#9aa1a9">ÖRNEK</span></span></label>
@@ -436,7 +437,8 @@
                     <input type="text" id="teamEditColorHex" class="admin-input" maxlength="7" value="#9aa1a9" placeholder="#RRGGBB" spellcheck="false" aria-label="Renk kodu">
                 </div>
                 <div class="color-swatches" id="teamEditSwatches"></div>
-                <label class="check-inline news-check" id="teamEditSyncWrap"><input type="checkbox" id="teamEditColorSync"> Rengi Discord rolünden otomatik çek</label>
+                <label class="check-inline news-check" id="teamEditSyncWrap"><input type="checkbox" id="teamEditColorSync"> Rengi Discord rolünden otomatik çek (gradyan dahil)</label>
+                <label class="check-inline news-check" id="teamEditRoleSyncWrap"><input type="checkbox" id="teamEditRoleSync"> Rütbeyi Discord rolünden otomatik çek</label>
             </div>
             <div class="modal-actions">
                 <button type="button" class="admin-btn admin-btn-ghost" id="teamEditCancel">VAZGEÇ</button>

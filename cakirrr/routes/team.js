@@ -26,23 +26,24 @@ function sendError(res, next, err) {
   next(err);
 }
 
-// Discord rol rengini çeker; üye sunucuda değilse mevcut renk korunur. Renk değiştiyse true döner
-async function applyColor(member) {
-  const { found, color } = await discord.fetchMemberColor(member.discordId);
+// Rol rengini ve rütbe adını Discord'dan çeker; üye sunucuda değilse mevcut değerler korunur
+async function applyGuild(member) {
+  const info = await discord.fetchMemberInfo(member.discordId);
   member.colorSyncedAt = new Date();
-  if (!found) return false;
-  const next = color || DEFAULT_COLOR;
-  const changed = member.color !== next;
-  member.color = next;
-  return changed;
+  if (!info.found) return;
+  if (member.colorSync) {
+    member.color = info.color || DEFAULT_COLOR;
+    member.colors = info.colors.length > 1 ? info.colors : [];
+  }
+  if (member.roleSync && info.roleName) member.role = info.roleName;
 }
 
-async function applyProfile(member) {
+async function applyProfile(member, { skipGuild = false } = {}) {
   const profile = await discord.fetchProfile(member.discordId);
   member.discordUsername = profile.username;
   member.avatarUrl = profile.avatarUrl;
   member.syncedAt = new Date();
-  if (member.colorSync) await applyColor(member).catch(() => {});
+  if (!skipGuild && (member.colorSync || member.roleSync)) await applyGuild(member).catch(() => {});
   return profile;
 }
 
@@ -51,14 +52,14 @@ async function refreshStale(members) {
   if (refreshing || !discord.isConfigured()) return;
   const now = Date.now();
   const age = (d) => (d ? now - d.getTime() : Infinity);
-  const stale = members.filter((m) => m.discordId && (age(m.syncedAt) > STALE_MS || (m.colorSync && age(m.colorSyncedAt) > COLOR_STALE_MS)));
+  const stale = members.filter((m) => m.discordId && (age(m.syncedAt) > STALE_MS || ((m.colorSync || m.roleSync) && age(m.colorSyncedAt) > COLOR_STALE_MS)));
   if (!stale.length) return;
   refreshing = true;
   try {
     for (const member of stale) {
       try {
         if (age(member.syncedAt) > STALE_MS) await applyProfile(member);
-        else await applyColor(member);
+        else await applyGuild(member);
         await member.save();
       } catch (err) {
         if (err.status === 429) break;
@@ -92,15 +93,27 @@ router.get('/admin', requireAuth, async (req, res, next) => {
   }
 });
 
+// Yönetici: ekleme formu için Discord ID'den isim, rütbe ve renk önizlemesi
+router.get('/lookup/:discordId', requireAuth, async (req, res, next) => {
+  try {
+    const profile = await discord.fetchProfile(req.params.discordId);
+    const info = await discord.fetchMemberInfo(req.params.discordId).catch(() => ({ found: false, color: null, colors: [], roleName: null }));
+    res.set('Cache-Control', 'no-store');
+    res.json({ name: profile.displayName, avatar: profile.avatarUrl, inGuild: info.found, roleName: info.roleName, color: info.color, colors: info.colors });
+  } catch (err) {
+    sendError(res, next, err);
+  }
+});
+
 // Yönetici: yeni üye (Discord ID ile profil otomatik çekilir)
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const body = req.body || {};
-    const role = cleanText(body.role, 40);
+    const typedRole = cleanText(body.role, 40);
     const discordId = cleanText(body.discordId, 25);
     let name = cleanText(body.name, 40);
-    if (!role) return res.status(400).json({ error: 'Rütbe alanı zorunludur.' });
     if (!discordId && !name) return res.status(400).json({ error: 'Discord ID veya isim girin.' });
+    if (!discordId && !typedRole) return res.status(400).json({ error: 'Rütbe alanı zorunludur.' });
 
     if (body.color !== undefined && body.color !== '') {
       if (typeof body.color !== 'string' || !HEX_COLOR.test(body.color)) {
@@ -109,7 +122,7 @@ router.post('/', requireAuth, async (req, res, next) => {
     }
     const last = await TeamMember.findOne().sort({ order: -1 }).select('order');
     const member = new TeamMember({
-      role,
+      role: typedRole,
       color: typeof body.color === 'string' && HEX_COLOR.test(body.color) ? body.color.toLowerCase() : DEFAULT_COLOR,
       order: last ? last.order + 1 : 0,
     });
@@ -119,8 +132,17 @@ router.post('/', requireAuth, async (req, res, next) => {
         return res.status(400).json({ error: 'Discord ID yalnızca 17-20 haneli rakamlardan oluşmalıdır.' });
       }
       member.discordId = discordId;
-      member.colorSync = body.colorSync !== false;
-      const profile = await applyProfile(member);
+      const info = await discord.fetchMemberInfo(discordId).catch(() => ({ found: false, color: null, colors: [], roleName: null }));
+      // Yazılan rütbe Discord'dakiyle aynıysa (veya boşsa) otomatik takip edilir; farklıysa elle girilmiş sayılır
+      member.roleSync = Boolean(info.found && info.roleName && (!typedRole || typedRole === info.roleName));
+      if (member.roleSync) member.role = info.roleName;
+      member.colorSync = Boolean(info.found && body.colorSync !== false);
+      if (member.colorSync) {
+        member.color = info.color || DEFAULT_COLOR;
+        member.colors = info.colors.length > 1 ? info.colors : [];
+      }
+      if (!member.role) return res.status(400).json({ error: 'Rütbe girin; Discord rolü bulunamadı.' });
+      const profile = await applyProfile(member, { skipGuild: true });
       name = name || profile.displayName;
     }
     member.name = name;
@@ -155,7 +177,9 @@ router.patch('/:id', requireAuth, validId, async (req, res, next) => {
       update.name = cleanText(body.name, 40);
       if (!update.name) return res.status(400).json({ error: 'İsim boş bırakılamaz.' });
     }
-    if ('role' in body) {
+    if ('roleSync' in body && typeof body.roleSync !== 'boolean') return res.status(400).json({ error: 'Geçersiz değer.' });
+    const roleOn = body.roleSync === true;
+    if ('role' in body && !roleOn) {
       update.role = cleanText(body.role, 40);
       if (!update.role) return res.status(400).json({ error: 'Rütbe boş bırakılamaz.' });
     }
@@ -166,13 +190,15 @@ router.patch('/:id', requireAuth, validId, async (req, res, next) => {
         return res.status(400).json({ error: 'Renk #RRGGBB biçiminde olmalıdır.' });
       }
       update.color = body.color.toLowerCase();
+      update.colors = [];
     }
     if ('colorSync' in body) update.colorSync = syncOn;
+    if ('roleSync' in body) update.roleSync = roleOn;
     let member = await TeamMember.findByIdAndUpdate(req.params.id, { $set: update }, { new: true, runValidators: true });
     if (!member) return res.status(404).json({ error: 'Üye bulunamadı.' });
-    if (syncOn) {
-      if (!member.discordId) return res.status(400).json({ error: 'Otomatik renk için Discord hesabı bağlı olmalıdır.' });
-      await applyColor(member);
+    if (syncOn || roleOn) {
+      if (!member.discordId) return res.status(400).json({ error: 'Otomatik eşitleme için Discord hesabı bağlı olmalıdır.' });
+      await applyGuild(member);
       member = await member.save();
     }
     res.json(member.toAdmin());

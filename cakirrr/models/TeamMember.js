@@ -13,6 +13,10 @@ const teamSchema = new mongoose.Schema(
     color: { type: String, match: /^#[0-9a-fA-F]{6}$/ },
     // true ise renk Discord rolünden otomatik güncellenir
     colorSync: { type: Boolean, default: false },
+    // Gradyan/holografik rollerde 2-3 renk; düz renkte boş
+    colors: { type: [{ type: String, match: /^#[0-9a-fA-F]{6}$/ }], default: [], validate: (v) => v.length <= 3 },
+    // true ise rütbe adı Discord rolünden otomatik güncellenir
+    roleSync: { type: Boolean, default: false },
     colorSyncedAt: { type: Date },
     order: { type: Number, default: 0, index: true },
     // Discord'dan çekilen bilgiler
@@ -32,6 +36,7 @@ const LEGACY_LOCAL_AVATAR = /^(\/images\/(?:cakir_logo1|vexa|lutz))\.png$/;
 const modernAvatar = (url) => (typeof url === 'string' ? url.replace(LEGACY_LOCAL_AVATAR, '$1.webp') : url);
 const DEFAULT_COLOR = '#9aa1a9';
 const TONE_COLORS = { ceo: '#ffffff', dev: '#ff3333', mgmt: '#5865f2', staff: DEFAULT_COLOR };
+const HOLO_PRIMARY = '#a9c9ff';
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 teamSchema.methods.toPublic = function toPublic() {
@@ -40,6 +45,8 @@ teamSchema.methods.toPublic = function toPublic() {
     name: this.name,
     role: this.role,
     color: this.color || TONE_COLORS[this.tone] || DEFAULT_COLOR,
+    colors: this.colors && this.colors.length > 1 ? this.colors : [],
+    holo: Boolean(this.colors && this.colors.length === 3 && this.colors[0].toLowerCase() === HOLO_PRIMARY),
     avatar: this.avatarUrl || modernAvatar(this.fallbackAvatar) || DEFAULT_AVATAR,
   };
 };
@@ -49,6 +56,7 @@ teamSchema.methods.toAdmin = function toAdmin() {
     ...this.toPublic(),
     discordId: this.discordId || '',
     colorSync: Boolean(this.colorSync),
+    roleSync: Boolean(this.roleSync),
     discordUsername: this.discordUsername || '',
     syncedAt: this.syncedAt || null,
   };
