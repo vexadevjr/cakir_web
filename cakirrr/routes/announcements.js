@@ -101,9 +101,6 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
-});
-
 router.get('/admin', requireAuth, async (req, res, next) => {
   try {
     const items = await Announcement.find({}).sort({ createdAt: -1 }).limit(500);
