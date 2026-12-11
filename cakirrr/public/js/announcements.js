@@ -1,9 +1,9 @@
-// Ana sayfa: yana kaydırılabilir duyuru ve etkinlik listeleri
+// Ana sayfa: resmi duyurular (eşit kart ızgarası) ve konvoy takvimi
 (function () {
     "use strict";
 
-    var EMPTY = { duyuru: "Yayında duyuru bulunmamaktadır.", etkinlik: "Planlanmış etkinlik bulunmamaktadır." };
-        var data = null;
+    var EMPTY = { duyuru: "Yayında duyuru bulunmamaktadır.", etkinlik: "Planlanmış konvoy bulunmamaktadır." };
+    var data = null;
 
     function t(s) { return window.I18N ? window.I18N.t(s) : s; }
     function locale() { return window.I18N ? window.I18N.locale : "tr-TR"; }
@@ -22,90 +22,113 @@
         } catch (e) { return ""; }
     }
 
-    function fact(list, label, value) {
-        list.appendChild(el("dt", "", t(label)));
-        list.appendChild(el("dd", "", value));
+    function link(href, label, className) {
+        var a = el("a", className, t(label));
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        return a;
     }
 
-    function buildCard(item) {
-        var isEvent = item.type === "etkinlik";
-        var when = new Date(item.eventDate || item.createdAt);
-        var past = isEvent && item.eventDate && when.getTime() < Date.now();
+    function fmt(date, opts) { return date.toLocaleDateString(locale(), opts); }
 
-        var card = el("article", "news-card" + (past ? " is-past" : ""));
-        var cover = el("div", "news-cover" + (item.cover ? "" : " is-empty"));
+    // ---------- Duyurular ----------
+    function buildNotice(item) {
+        var card = el("article", "notice-card");
+        var cover = el("div", "notice-cover" + (item.cover ? "" : " is-empty"));
         cover.style.backgroundImage = "url('" + (item.cover || "images/cakir_logo1.webp") + "')";
-        if (!item.cover) cover.style.backgroundPosition = "center";
         card.appendChild(cover);
 
-        var body = el("div", "news-card-body");
-        var kicker = [t(isEvent ? "Etkinlik" : "Duyuru")];
-        if (item.pinned) kicker.push(t("Öne çıkan"));
-        if (past) kicker.push(t("Tamamlandı"));
-        body.appendChild(el("div", "news-kicker", kicker.join(" · ")));
-        body.appendChild(el("h4", "news-title", item.title));
-        if (item.body) body.appendChild(el("p", "news-body", item.body));
-
-        var facts = el("dl", "news-facts");
-        if (isEvent && item.eventDate) {
-            fact(facts, "Tarih", when.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }));
-            fact(facts, "Saat", when.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }));
-        } else {
-            fact(facts, "Yayın", when.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }));
-        }
-        if (item.location) fact(facts, "Konum", item.location);
-        body.appendChild(facts);
+        var body = el("div", "notice-body");
+        var meta = el("div", "notice-meta");
+        meta.appendChild(el("span", "notice-tag", t(item.pinned ? "Öne çıkan" : "Duyuru")));
+        meta.appendChild(el("time", "notice-date", fmt(new Date(item.createdAt), { day: "2-digit", month: "2-digit", year: "numeric" })));
+        body.appendChild(meta);
+        body.appendChild(el("h4", "notice-title", item.title));
+        if (item.body) body.appendChild(el("p", "notice-text", item.body));
 
         var href = item.link ? safeHref(item.link) : "";
-        if (href) {
-            var a = el("a", "news-link", t("Ayrıntılar"));
-            a.href = href;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            body.appendChild(a);
-        }
+        var foot = el("div", "notice-foot");
+        if (href) foot.appendChild(link(href, "Ayrıntılar", "notice-link"));
+        body.appendChild(foot);
         card.appendChild(body);
         return card;
     }
 
-    function updateArrows(block) {
-        var track = block.querySelector(".news-track");
-        var prev = block.querySelector('[data-dir="-1"]');
-        var next = block.querySelector('[data-dir="1"]');
-        var max = track.scrollWidth - track.clientWidth - 2;
-        prev.disabled = track.scrollLeft <= 2;
-        next.disabled = track.scrollLeft >= max;
+    // ---------- Konvoy takvimi ----------
+    function buildRow(item, past) {
+        var when = new Date(item.eventDate || item.createdAt);
+        var row = el("li", "cal-row" + (past ? " is-past" : ""));
+
+        var date = el("div", "cal-date");
+        date.appendChild(el("span", "cal-month", fmt(when, { month: "short" })));
+        date.appendChild(el("span", "cal-day", String(when.getDate())));
+        date.appendChild(el("span", "cal-weekday", fmt(when, { weekday: "short" })));
+        row.appendChild(date);
+
+        var info = el("div", "cal-info");
+        info.appendChild(el("h4", "cal-title", item.title));
+        var meta = el("div", "cal-meta");
+        if (item.eventDate) meta.appendChild(el("span", "", when.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })));
+        if (item.location) meta.appendChild(el("span", "", item.location));
+        if (meta.childNodes.length) info.appendChild(meta);
+        if (item.body) info.appendChild(el("p", "cal-text", item.body));
+        row.appendChild(info);
+
+        var action = el("div", "cal-action");
+        var href = item.link ? safeHref(item.link) : "";
+        if (past) action.appendChild(el("span", "cal-status", t("Tamamlandı")));
+        else if (href) action.appendChild(link(href, "Etkinlik Sayfası", "cal-btn"));
+        else action.appendChild(el("span", "cal-status", t("Bağlantı yakında")));
+        row.appendChild(action);
+        return row;
+    }
+
+    function buildMonth(label, items, past) {
+        var group = el("section", "cal-month-group");
+        group.appendChild(el("h4", "cal-month-title", label));
+        var list = el("ul", "cal-list");
+        items.forEach(function (i) { list.appendChild(buildRow(i, past)); });
+        group.appendChild(list);
+        return group;
+    }
+
+    function groupByMonth(items) {
+        var groups = [];
+        items.forEach(function (item) {
+            var d = new Date(item.eventDate || item.createdAt);
+            var label = fmt(d, { month: "long", year: "numeric" });
+            var last = groups[groups.length - 1];
+            if (last && last.label === label) last.items.push(item);
+            else groups.push({ label: label, items: [item] });
+        });
+        return groups;
+    }
+
+    function renderCalendar(box) {
+        box.textContent = "";
+        var upcoming = data.etkinlik || [];
+        var past = data.gecmis || [];
+        if (!upcoming.length) box.appendChild(el("div", "news-empty", t(EMPTY.etkinlik)));
+        groupByMonth(upcoming).forEach(function (g) { box.appendChild(buildMonth(g.label, g.items, false)); });
+
+        if (past.length) {
+            var details = el("details", "cal-past");
+            details.appendChild(el("summary", "", t("Geçmiş Konvoylar")));
+            details.appendChild(buildMonth(t("Son tamamlananlar"), past, true));
+            box.appendChild(details);
+        }
     }
 
     function render() {
         if (!data) return;
-        document.querySelectorAll(".news-block").forEach(function (block) {
-            var type = block.getAttribute("data-type");
-            var track = block.querySelector(".news-track");
-            track.textContent = "";
-            var items = data[type] || [];
-            if (!items.length) track.appendChild(el("div", "news-empty", t(EMPTY[type])));
-            items.forEach(function (item) { track.appendChild(buildCard(item)); });
-            updateArrows(block);
-        });
+        var grid = document.querySelector('[data-list="duyuru"]');
+        grid.textContent = "";
+        var notices = data.duyuru || [];
+        if (!notices.length) grid.appendChild(el("div", "news-empty", t(EMPTY.duyuru)));
+        notices.forEach(function (item) { grid.appendChild(buildNotice(item)); });
+        renderCalendar(document.querySelector('[data-list="etkinlik"]'));
     }
-
-    document.querySelectorAll(".news-block").forEach(function (block) {
-        var track = block.querySelector(".news-track");
-        block.querySelectorAll(".news-arrow").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                track.scrollBy({ left: Number(btn.getAttribute("data-dir")) * Math.max(280, track.clientWidth * 0.8) });
-            });
-        });
-        track.addEventListener("scroll", function () { updateArrows(block); }, { passive: true });
-        track.addEventListener("keydown", function (e) {
-            if (e.key === "ArrowRight") track.scrollBy({ left: 300 });
-            if (e.key === "ArrowLeft") track.scrollBy({ left: -300 });
-        });
-    });
-    window.addEventListener("resize", function () {
-        document.querySelectorAll(".news-block").forEach(updateArrows);
-    });
 
     if (!document.getElementById("duyurular")) return;
     fetch("/api/announcements")

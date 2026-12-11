@@ -10,6 +10,9 @@ const { detectImageType, toWebp } = require('../utils/image');
 
 const router = express.Router();
 const PUBLIC_LIMIT = 12;
+const CALENDAR_UPCOMING_LIMIT = 30;
+const CALENDAR_PAST_LIMIT = 6;
+const EVENT_GRACE_MS = 3 * 60 * 60 * 1000;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxUploadBytes, files: 1, fields: 0 } });
 const COVER_HEADERS = { 'Content-Disposition': 'inline', 'Content-Security-Policy': "default-src 'none'; sandbox" };
 
@@ -25,15 +28,15 @@ function validId(req, res, next) {
 }
 
 // Yalnızca http(s) bağlantılarına izin verilir (javascript: vb. şemalar engellenir)
-function parseLink(value) {
+function parseLink(value, httpsOnly) {
   const raw = cleanText(value, 300);
   if (!raw) return { value: '' };
   try {
     const url = new URL(raw);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('scheme');
+    if (url.protocol !== 'https:' && (httpsOnly || url.protocol !== 'http:')) throw new Error('scheme');
     return { value: url.toString() };
   } catch {
-    return { error: 'Bağlantı geçerli bir http(s) adresi olmalıdır.' };
+    return { error: httpsOnly ? 'Etkinlik bağlantısı geçerli bir https adresi olmalıdır.' : 'Bağlantı geçerli bir http(s) adresi olmalıdır.' };
   }
 }
 
@@ -65,10 +68,11 @@ function buildPayload(body, partial) {
     data.eventDate = d.value;
   }
   if (has('link')) {
-    const l = parseLink(body.link);
+    const l = parseLink(body.link, body.type === 'etkinlik');
     if (l.error) return l;
     data.link = l.value;
   }
+  if (!partial && data.type === 'etkinlik' && !data.eventDate) return { error: 'Konvoy için tarih ve saat zorunludur.' };
   for (const key of ['pinned', 'published']) {
     if (key in body) {
       if (typeof body[key] !== 'boolean') return { error: 'Geçersiz değer.' };
@@ -78,16 +82,20 @@ function buildPayload(body, partial) {
   return { data };
 }
 
-// Genel: yayındaki kayıtlar, türe göre gruplanır
+// Genel: duyurular (sabitler önce) ve konvoy takvimi (yaklaşanlar tarihe göre artan, geçmiş azalan)
 router.get('/', async (req, res, next) => {
   try {
-    const groups = await Promise.all(
-      TYPES.map((type) =>
-        Announcement.find({ type, published: true }).sort({ pinned: -1, createdAt: -1 }).limit(PUBLIC_LIMIT)
-      )
-    );
+    const cutoff = new Date(Date.now() - EVENT_GRACE_MS);
+    const live = { type: 'etkinlik', published: true };
+    const [duyuru, upcoming, past] = await Promise.all([
+      Announcement.find({ type: 'duyuru', published: true }).sort({ pinned: -1, createdAt: -1 }).limit(PUBLIC_LIMIT),
+      Announcement.find({ ...live, eventDate: { $gte: cutoff } }).sort({ eventDate: 1 }).limit(CALENDAR_UPCOMING_LIMIT),
+      Announcement.find({ ...live, $or: [{ eventDate: { $lt: cutoff } }, { eventDate: null }] })
+        .sort({ eventDate: -1, createdAt: -1 })
+        .limit(CALENDAR_PAST_LIMIT),
+    ]);
     res.set('Cache-Control', 'public, max-age=30');
-    res.json(Object.fromEntries(TYPES.map((type, i) => [type, groups[i].map((a) => a.toPublic())])));
+    res.json({ duyuru: duyuru.map((a) => a.toPublic()), etkinlik: upcoming.map((a) => a.toPublic()), gecmis: past.map((a) => a.toPublic()) });
   } catch (err) {
     next(err);
   }
@@ -95,7 +103,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/admin', requireAuth, async (req, res, next) => {
   try {
-    const items = await Announcement.find({ type: { $in: TYPES } }).sort({ createdAt: -1 }).limit(500);
+    const items = await Announcement.find({}).sort({ createdAt: -1 }).limit(500);
     res.json(items.map((a) => a.toAdmin()));
   } catch (err) {
     next(err);

@@ -10,7 +10,7 @@
     var items = [];
     var selectedFiles = [];
     var editingId = null;
-    var deletingId = null;
+    var deleteHandler = null;
     var dragIndex = null;
 
     function $(id) { return document.getElementById(id); }
@@ -70,7 +70,7 @@
     }
 
     // Diğer modüller bu yardımcıları kullanır
-    window.cakirAdmin = { api: api, upload: upload, toast: toast, el: el };
+    window.cakirAdmin = { api: api, upload: upload, toast: toast, el: el, askDelete: askDelete };
 
     // ---------- Oturum ----------
     function showLogin() {
@@ -429,31 +429,38 @@
             .then(function () { btn.disabled = false; });
     });
 
-    // ---------- Silme ----------
-    function openDelete(id) {
-        var item = findItem(id);
-        if (!item) return;
-        deletingId = id;
-        $("deleteText").textContent = "“" + item.title + "” galeriden kalıcı olarak silinecek. Bu işlem geri alınamaz.";
+    // ---------- Silme (tüm bölümler için ortak onay penceresi) ----------
+    function askDelete(text, handler) {
+        deleteHandler = handler;
+        $("deleteText").textContent = text;
         $("deleteModal").hidden = false;
     }
 
     function closeDelete() {
         $("deleteModal").hidden = true;
-        deletingId = null;
+        deleteHandler = null;
+    }
+
+    function openDelete(id) {
+        var item = findItem(id);
+        if (!item) return;
+        askDelete("\u201c" + item.title + "\u201d galeriden kalıcı olarak silinecek. Bu işlem geri alınamaz.", function () {
+            return api("/api/media/" + encodeURIComponent(id), { method: "DELETE" }).then(function () {
+                items = items.filter(function (i) { return i.id !== id; });
+                render();
+                toast("Medya silindi.");
+            });
+        });
     }
 
     $("deleteCancel").addEventListener("click", closeDelete);
     $("deleteConfirm").addEventListener("click", function () {
+        if (!deleteHandler) return;
         var btn = $("deleteConfirm");
         btn.disabled = true;
-        api("/api/media/" + encodeURIComponent(deletingId), { method: "DELETE" })
-            .then(function () {
-                items = items.filter(function (i) { return i.id !== deletingId; });
-                render();
-                closeDelete();
-                toast("Medya silindi.");
-            })
+        Promise.resolve()
+            .then(deleteHandler)
+            .then(closeDelete)
             .catch(function (err) { toast(err.message, "error"); })
             .then(function () { btn.disabled = false; });
     });

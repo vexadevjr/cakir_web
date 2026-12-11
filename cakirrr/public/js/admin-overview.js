@@ -3,7 +3,7 @@
     "use strict";
 
     var DAYS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
-    var TYPE_LABELS = { duyuru: "Duyuru", etkinlik: "Etkinlik" };
+    var TYPE_LABELS = { duyuru: "Duyuru", etkinlik: "Konvoy Takvimi" };
 
     function $(id) { return document.getElementById(id); }
     function core() { return window.cakirAdmin; }
@@ -111,7 +111,7 @@
             var rn = clear($("ovRecentNews"));
             if (news && news.length) {
                 news.slice(0, 5).forEach(function (i) {
-                    miniRow(rn, i.title, TYPE_LABELS[i.type] + " · " + ago(i.createdAt), i.published ? "Yayında" : "Taslak", i.published ? "result-ok" : "result-block");
+                    miniRow(rn, i.title, (TYPE_LABELS[i.type] || i.type) + " · " + ago(i.createdAt), i.published ? "Yayında" : "Taslak", i.published ? "result-ok" : "result-block");
                 });
             } else emptyMini(rn, "Henüz kayıt yok");
 

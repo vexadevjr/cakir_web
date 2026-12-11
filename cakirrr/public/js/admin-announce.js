@@ -1,8 +1,8 @@
-// Yönetim paneli: duyuru ve etkinlik yönetimi
+// Yönetim paneli: duyuru ve konvoy takvimi yönetimi
 (function () {
     "use strict";
 
-    var LABELS = { duyuru: "Duyuru", etkinlik: "Etkinlik" };
+    var LABELS = { duyuru: "Duyuru", etkinlik: "Konvoy" };
     var MAX_BYTES = 8 * 1024 * 1024;
     var ALLOWED = ["image/jpeg", "image/png", "image/webp"];
     var items = [];
@@ -10,7 +10,6 @@
     var pendingFile = null;
     var currentCover = "";
     var previewUrl = null;
-    var pendingDelete = null;
 
     function $(id) { return document.getElementById(id); }
     function core() { return window.cakirAdmin; }
@@ -82,6 +81,7 @@
         $("newsCancel").hidden = true;
         resetCover("");
         updateCounters();
+        syncType();
     }
 
     function fillForm(item) {
@@ -98,6 +98,7 @@
         $("newsCancel").hidden = false;
         resetCover(item.cover);
         updateCounters();
+        syncType();
         $("newsTitle").focus();
     }
 
@@ -122,7 +123,7 @@
         var details = el("div", "item-details");
         details.appendChild(el("div", "item-title", item.title));
         var meta = el("div", "item-meta");
-        meta.appendChild(el("span", "badge", LABELS[item.type]));
+        meta.appendChild(el("span", "badge", LABELS[item.type] || item.type));
         if (item.pinned) meta.appendChild(el("span", "badge", "Sabit"));
         meta.appendChild(el("span", "badge " + (item.published ? "result-ok" : "result-block"), item.published ? "Yayında" : "Taslak"));
         meta.appendChild(el("span", "", formatDate(item.eventDate || item.createdAt)));
@@ -165,6 +166,7 @@
         var title = $("newsTitle").value.trim();
         if (!title) return core().toast("Başlık boş bırakılamaz.", "error");
         var date = $("newsDate").value;
+        if ($("newsType").value === "etkinlik" && !date) return core().toast("Konvoy için tarih ve saat zorunludur.", "error");
         var body = {
             type: $("newsType").value,
             title: title,
@@ -207,38 +209,33 @@
     });
 
     $("newsCancel").addEventListener("click", resetForm);
+    $("newsType").addEventListener("change", syncType);
     $("newsFilter").addEventListener("change", render);
     $("newsTitle").addEventListener("input", updateCounters);
     $("newsBody").addEventListener("input", updateCounters);
     $("newsCoverFile").addEventListener("change", function (e) { setCoverFile(e.target.files[0]); });
     $("newsCoverRemove").addEventListener("change", updateCover);
 
-    // ---------- Silme (ortak onay penceresi yeniden kullanılır) ----------
+    // ---------- Silme ----------
     function openDelete(item) {
-        pendingDelete = item;
-        $("deleteText").textContent = "“" + item.title + "” kalıcı olarak silinecek. Bu işlem geri alınamaz.";
-        $("deleteModal").hidden = false;
-    }
-
-    // Yakalama aşamasında çalışır; yalnızca duyuru silme bekliyorsa devralır
-    $("deleteConfirm").addEventListener("click", function (e) {
-        if (!pendingDelete) return;
-        e.stopImmediatePropagation();
-        var target = pendingDelete;
-        core().api("/api/announcements/" + encodeURIComponent(target.id), { method: "DELETE" })
-            .then(function () {
-                items = items.filter(function (i) { return i.id !== target.id; });
-                if (editingId === target.id) resetForm();
+        core().askDelete("\u201c" + item.title + "\u201d kalıcı olarak silinecek. Bu işlem geri alınamaz.", function () {
+            return core().api("/api/announcements/" + encodeURIComponent(item.id), { method: "DELETE" }).then(function () {
+                items = items.filter(function (i) { return i.id !== item.id; });
+                if (editingId === item.id) resetForm();
                 render();
                 core().toast("Kayıt silindi.");
-            })
-            .catch(function (err) { core().toast(err.message, "error"); })
-            .then(function () { pendingDelete = null; $("deleteModal").hidden = true; });
-    }, true);
+            });
+        });
+    }
 
-    // Pencere her kapandığında (vazgeç, Esc, dış tıklama) bekleyen silme temizlenir
-    new MutationObserver(function () { if ($("deleteModal").hidden) pendingDelete = null; })
-        .observe($("deleteModal"), { attributes: true, attributeFilter: ["hidden"] });
+    // ---------- Tür bazlı form düzeni ----------
+    function syncType() {
+        var event = $("newsType").value === "etkinlik";
+        $("newsDateLabel").firstChild.nodeValue = event ? "KONVOY TARİHİ VE SAATİ " : "TARİH VE SAAT ";
+        $("newsDateHint").textContent = event ? "ZORUNLU" : "İSTEĞE BAĞLI";
+        $("newsLinkLabel").firstChild.nodeValue = event ? "VTC ETKİNLİK BAĞLANTISI " : "BAĞLANTI ";
+        $("newsLink").placeholder = event ? "https://truckersmp.com/events/..." : "https://";
+    }
 
     document.addEventListener("admin:ready", function () { resetForm(); load(); });
 })();
