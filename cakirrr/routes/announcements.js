@@ -86,9 +86,9 @@ function buildPayload(body, partial) {
 router.get('/', async (req, res, next) => {
   try {
     const cutoff = new Date(Date.now() - EVENT_GRACE_MS);
-    const live = { type: 'etkinlik', published: true };
+    const live = { type: 'etkinlik', published: { $ne: false } };
     const [duyuru, upcoming, past] = await Promise.all([
-      Announcement.find({ type: 'duyuru', published: true }).sort({ pinned: -1, createdAt: -1 }).limit(PUBLIC_LIMIT),
+      Announcement.find({ type: 'duyuru', published: { $ne: false } }).sort({ pinned: -1, createdAt: -1 }).limit(PUBLIC_LIMIT),
       Announcement.find({ ...live, eventDate: { $gte: cutoff } }).sort({ eventDate: 1 }).limit(CALENDAR_UPCOMING_LIMIT),
       Announcement.find({ ...live, $or: [{ eventDate: { $lt: cutoff } }, { eventDate: null }] })
         .sort({ eventDate: -1, createdAt: -1 })

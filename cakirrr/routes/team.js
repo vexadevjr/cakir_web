@@ -9,6 +9,7 @@ const discord = require('../services/discord');
 const router = express.Router();
 const STALE_MS = 6 * 60 * 60 * 1000;
 const COLOR_STALE_MS = 2 * 60 * 1000;
+const DEFAULT_ROLE = 'Üye';
 let refreshing = false;
 
 function cleanText(value, max) {
@@ -113,7 +114,6 @@ router.post('/', requireAuth, async (req, res, next) => {
     const discordId = cleanText(body.discordId, 25);
     let name = cleanText(body.name, 40);
     if (!discordId && !name) return res.status(400).json({ error: 'Discord ID veya isim girin.' });
-    if (!discordId && !typedRole) return res.status(400).json({ error: 'Rütbe alanı zorunludur.' });
 
     if (body.color !== undefined && body.color !== '') {
       if (typeof body.color !== 'string' || !HEX_COLOR.test(body.color)) {
@@ -122,7 +122,7 @@ router.post('/', requireAuth, async (req, res, next) => {
     }
     const last = await TeamMember.findOne().sort({ order: -1 }).select('order');
     const member = new TeamMember({
-      role: typedRole,
+      role: typedRole || DEFAULT_ROLE,
       color: typeof body.color === 'string' && HEX_COLOR.test(body.color) ? body.color.toLowerCase() : DEFAULT_COLOR,
       order: last ? last.order + 1 : 0,
     });
@@ -141,7 +141,6 @@ router.post('/', requireAuth, async (req, res, next) => {
         member.color = info.color || DEFAULT_COLOR;
         member.colors = info.colors.length > 1 ? info.colors : [];
       }
-      if (!member.role) return res.status(400).json({ error: 'Rütbe girin; Discord rolü bulunamadı.' });
       const profile = await applyProfile(member, { skipGuild: true });
       name = name || profile.displayName;
     }
@@ -180,8 +179,7 @@ router.patch('/:id', requireAuth, validId, async (req, res, next) => {
     if ('roleSync' in body && typeof body.roleSync !== 'boolean') return res.status(400).json({ error: 'Geçersiz değer.' });
     const roleOn = body.roleSync === true;
     if ('role' in body && !roleOn) {
-      update.role = cleanText(body.role, 40);
-      if (!update.role) return res.status(400).json({ error: 'Rütbe boş bırakılamaz.' });
+      update.role = cleanText(body.role, 40) || DEFAULT_ROLE;
     }
     if ('colorSync' in body && typeof body.colorSync !== 'boolean') return res.status(400).json({ error: 'Geçersiz değer.' });
     const syncOn = body.colorSync === true;

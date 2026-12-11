@@ -109,7 +109,7 @@
         box.textContent = "";
         var upcoming = data.etkinlik || [];
         var past = data.gecmis || [];
-        if (!upcoming.length) box.appendChild(el("div", "news-empty", t(EMPTY.etkinlik)));
+        if (!upcoming.length) box.appendChild(el("div", "news-empty", t(data.error ? "Takvim şu an yüklenemiyor." : EMPTY.etkinlik)));
         groupByMonth(upcoming).forEach(function (g) { box.appendChild(buildMonth(g.label, g.items, false)); });
 
         if (past.length) {
@@ -125,15 +125,22 @@
         var grid = document.querySelector('[data-list="duyuru"]');
         grid.textContent = "";
         var notices = data.duyuru || [];
-        if (!notices.length) grid.appendChild(el("div", "news-empty", t(EMPTY.duyuru)));
+        if (!notices.length) grid.appendChild(el("div", "news-empty", t(data.error ? "Duyurular şu an yüklenemiyor." : EMPTY.duyuru)));
         notices.forEach(function (item) { grid.appendChild(buildNotice(item)); });
         renderCalendar(document.querySelector('[data-list="etkinlik"]'));
     }
 
     if (!document.getElementById("duyurular")) return;
     fetch("/api/announcements")
-        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+        })
         .then(function (json) { data = json || {}; render(); })
-        .catch(function () { data = {}; render(); });
+        .catch(function (err) {
+            console.warn("[Duyurular] Yüklenemedi:", err.message);
+            data = { error: true };
+            render();
+        });
     document.addEventListener("i18n:change", render);
 })();

@@ -181,7 +181,6 @@
             color: addColor.get(),
             colorSync: $("teamColorSync").checked
         };
-        if (!body.discordId && !body.role) return core().toast("Lütfen bir rütbe girin.", "error");
         if (!body.discordId && !body.name) return core().toast("Discord ID veya isim girin.", "error");
 
         btn.disabled = true;
@@ -240,7 +239,7 @@
         var sync = !$("teamEditSyncWrap").hidden && $("teamEditColorSync").checked;
         var roleSync = !$("teamEditRoleSyncWrap").hidden && $("teamEditRoleSync").checked;
         var body = { name: $("teamEditName").value.trim(), role: $("teamEditRole").value.trim(), color: editColor.get(), colorSync: sync, roleSync: roleSync };
-        if (!body.name || !body.role) return core().toast("İsim ve rütbe boş bırakılamaz.", "error");
+        if (!body.name) return core().toast("İsim boş bırakılamaz.", "error");
         btn.disabled = true;
         core().api("/api/team/" + encodeURIComponent(editingId), { method: "PATCH", body: body })
             .then(function (updated) { replace(updated); closeEdit(); core().toast("Üye güncellendi."); })
