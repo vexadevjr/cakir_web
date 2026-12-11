@@ -27,6 +27,12 @@ const announcementSchema = new mongoose.Schema(
 announcementSchema.index({ type: 1, published: 1, pinned: -1, createdAt: -1 });
 
 announcementSchema.methods.toPublic = function toPublic() {
+  let coverVer = null;
+  if (this.coverVersion) {
+    const d = this.coverVersion instanceof Date ? this.coverVersion : new Date(this.coverVersion);
+    if (!Number.isNaN(d.getTime())) coverVer = d.getTime();
+  }
+
   return {
     id: this._id.toString(),
     type: this.type,
@@ -35,8 +41,8 @@ announcementSchema.methods.toPublic = function toPublic() {
     eventDate: this.eventDate || null,
     location: this.location,
     link: this.link,
-    cover: this.coverVersion ? `/api/announcements/${this._id}/cover?v=${this.coverVersion.getTime()}` : '',
-    pinned: this.pinned,
+    cover: coverVer ? `/api/announcements/${this._id}/cover?v=${coverVer}` : '',
+    pinned: Boolean(this.pinned),
     createdAt: this.createdAt,
   };
 };
