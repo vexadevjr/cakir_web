@@ -27,7 +27,6 @@ function validId(req, res, next) {
   next();
 }
 
-// Yalnızca http(s) bağlantılarına izin verilir (javascript: vb. şemalar engellenir)
 function parseLink(value, httpsOnly) {
   const raw = cleanText(value, 300);
   if (!raw) return { value: '' };
@@ -47,7 +46,6 @@ function parseDate(value) {
   return { value: date };
 }
 
-// Gövdeyi doğrular; kısmi güncellemede yalnızca gelen alanlar işlenir
 function buildPayload(body, partial) {
   const data = {};
   const has = (k) => !partial || k in body;
@@ -82,20 +80,35 @@ function buildPayload(body, partial) {
   return { data };
 }
 
-// Genel: duyurular (sabitler önce) ve konvoy takvimi (yaklaşanlar tarihe göre artan, geçmiş azalan)
+// Genel: sanitizeFilter ile tam uyumlu ($ operatörsüz) sorgu
 router.get('/', async (req, res, next) => {
   try {
-    const cutoff = new Date(Date.now() - EVENT_GRACE_MS);
-    const live = { type: 'etkinlik', published: true };
-    const [duyuru, upcoming, past] = await Promise.all([
-      Announcement.find({ type: 'duyuru', published: true }).sort({ pinned: -1, createdAt: -1 }).limit(PUBLIC_LIMIT),
-      Announcement.find({ ...live, eventDate: { $gte: cutoff } }).sort({ eventDate: 1 }).limit(CALENDAR_UPCOMING_LIMIT),
-      Announcement.find({ ...live, $or: [{ eventDate: { $lt: cutoff } }, { eventDate: null }] })
-        .sort({ eventDate: -1, createdAt: -1 })
-        .limit(CALENDAR_PAST_LIMIT),
-    ]);
+    const cutoffMs = Date.now() - EVENT_GRACE_MS;
+    const allPublished = await Announcement.find({ published: true });
+
+    const duyuru = allPublished
+      .filter((a) => a.type === 'duyuru')
+      .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.createdAt - a.createdAt)
+      .slice(0, PUBLIC_LIMIT);
+
+    const events = allPublished.filter((a) => a.type === 'etkinlik');
+
+    const upcoming = events
+      .filter((a) => a.eventDate && a.eventDate.getTime() >= cutoffMs)
+      .sort((a, b) => a.eventDate - b.eventDate)
+      .slice(0, CALENDAR_UPCOMING_LIMIT);
+
+    const past = events
+      .filter((a) => !a.eventDate || a.eventDate.getTime() < cutoffMs)
+      .sort((a, b) => (b.eventDate ? b.eventDate.getTime() : 0) - (a.eventDate ? a.eventDate.getTime() : 0) || b.createdAt - a.createdAt)
+      .slice(0, CALENDAR_PAST_LIMIT);
+
     res.set('Cache-Control', 'no-cache');
-    res.json({ duyuru: duyuru.map((a) => a.toPublic()), etkinlik: upcoming.map((a) => a.toPublic()), gecmis: past.map((a) => a.toPublic()) });
+    res.json({
+      duyuru: duyuru.map((a) => a.toPublic()),
+      etkinlik: upcoming.map((a) => a.toPublic()),
+      gecmis: past.map((a) => a.toPublic()),
+    });
   } catch (err) {
     next(err);
   }
@@ -143,7 +156,6 @@ router.delete('/:id', requireAuth, validId, async (req, res, next) => {
   }
 });
 
-// Kapak görseli: yayındaki kayıtlar herkese, taslaklar yalnızca yöneticiye açıktır
 router.get('/:id/cover', validId, async (req, res, next) => {
   try {
     const item = await Announcement.findById(req.params.id).select('+cover.data cover.contentType published');
@@ -161,7 +173,6 @@ router.get('/:id/cover', validId, async (req, res, next) => {
   }
 });
 
-// Yönetici: kapak görseli yükle (JPG/PNG/WEBP kabul edilir, WebP'ye çevrilir)
 router.put('/:id/cover', requireAuth, validId, upload.single('image'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Görsel dosyası seçilmedi.' });
