@@ -11,6 +11,9 @@ const teamSchema = new mongoose.Schema(
     // Eski kayıtlar için; yeni kayıtlarda renk doğrudan `color` alanında tutulur
     tone: { type: String, enum: TONES },
     color: { type: String, match: /^#[0-9a-fA-F]{6}$/ },
+    // true ise renk Discord rolünden otomatik güncellenir
+    colorSync: { type: Boolean, default: false },
+    colorSyncedAt: { type: Date },
     order: { type: Number, default: 0, index: true },
     // Discord'dan çekilen bilgiler
     discordId: { type: String, match: /^\d{17,20}$/, index: { unique: true, sparse: true } },
@@ -45,6 +48,7 @@ teamSchema.methods.toAdmin = function toAdmin() {
   return {
     ...this.toPublic(),
     discordId: this.discordId || '',
+    colorSync: Boolean(this.colorSync),
     discordUsername: this.discordUsername || '',
     syncedAt: this.syncedAt || null,
   };

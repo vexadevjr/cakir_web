@@ -63,7 +63,7 @@
             .then(function (data) {
                 members = data.items;
                 $("discordNote").textContent = data.discordConfigured
-                    ? "Discord ID girdiğinizde isim ve profil fotoğrafı otomatik çekilir."
+                    ? "Discord ID girdiğinizde isim, profil fotoğrafı ve rol rengi otomatik çekilir."
                     : "Discord bot anahtarı tanımlı değil; ID ile profil çekmek için .env dosyasına DISCORD_BOT_TOKEN ekleyin. Şimdilik yalnızca isimle üye ekleyebilirsiniz.";
                 render();
             })
@@ -96,7 +96,7 @@
         details.appendChild(el("div", "item-title", m.name));
         var meta = el("div", "item-meta");
         meta.appendChild(el("span", "badge member-badge", m.role));
-        meta.appendChild(el("span", "", m.color.toUpperCase()));
+        meta.appendChild(el("span", "", m.color.toUpperCase() + (m.colorSync ? " · Otomatik" : "")));
         meta.appendChild(el("span", "", m.discordId ? "Discord: " + (m.discordUsername || m.discordId) : "Discord bağlı değil"));
         details.appendChild(meta);
 
@@ -150,7 +150,8 @@
             discordId: $("teamDiscordId").value.trim(),
             name: $("teamName").value.trim(),
             role: $("teamRole").value.trim(),
-            color: addColor.get()
+            color: addColor.get(),
+            colorSync: $("teamColorSync").checked
         };
         if (!body.role) return core().toast("Lütfen bir rütbe girin.", "error");
         if (!body.discordId && !body.name) return core().toast("Discord ID veya isim girin.", "error");
@@ -171,7 +172,7 @@
     function refreshMember(id, btn) {
         btn.disabled = true;
         core().api("/api/team/" + encodeURIComponent(id) + "/refresh", { method: "POST" })
-            .then(function (updated) { replace(updated); core().toast("Discord profili güncellendi."); })
+            .then(function (updated) { replace(updated); core().toast("Discord profili ve rengi güncellendi."); })
             .catch(function (err) { core().toast(err.message, "error"); btn.disabled = false; });
     }
 
@@ -183,6 +184,8 @@
         $("teamEditName").value = m.name;
         $("teamEditRole").value = m.role;
         editColor.set(m.color);
+        $("teamEditColorSync").checked = Boolean(m.colorSync);
+        $("teamEditSyncWrap").hidden = !m.discordId;
         $("teamEditModal").hidden = false;
         $("teamEditName").focus();
     }
@@ -200,7 +203,8 @@
 
     $("teamEditSave").addEventListener("click", function () {
         var btn = $("teamEditSave");
-        var body = { name: $("teamEditName").value.trim(), role: $("teamEditRole").value.trim(), color: editColor.get() };
+        var sync = !$("teamEditSyncWrap").hidden && $("teamEditColorSync").checked;
+        var body = { name: $("teamEditName").value.trim(), role: $("teamEditRole").value.trim(), color: editColor.get(), colorSync: sync };
         if (!body.name || !body.role) return core().toast("İsim ve rütbe boş bırakılamaz.", "error");
         btn.disabled = true;
         core().api("/api/team/" + encodeURIComponent(editingId), { method: "PATCH", body: body })

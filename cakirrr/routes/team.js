@@ -8,6 +8,7 @@ const discord = require('../services/discord');
 
 const router = express.Router();
 const STALE_MS = 6 * 60 * 60 * 1000;
+const COLOR_STALE_MS = 2 * 60 * 1000;
 let refreshing = false;
 
 function cleanText(value, max) {
@@ -25,24 +26,39 @@ function sendError(res, next, err) {
   next(err);
 }
 
+// Discord rol rengini çeker; üye sunucuda değilse mevcut renk korunur. Renk değiştiyse true döner
+async function applyColor(member) {
+  const { found, color } = await discord.fetchMemberColor(member.discordId);
+  member.colorSyncedAt = new Date();
+  if (!found) return false;
+  const next = color || DEFAULT_COLOR;
+  const changed = member.color !== next;
+  member.color = next;
+  return changed;
+}
+
 async function applyProfile(member) {
   const profile = await discord.fetchProfile(member.discordId);
   member.discordUsername = profile.username;
   member.avatarUrl = profile.avatarUrl;
   member.syncedAt = new Date();
+  if (member.colorSync) await applyColor(member).catch(() => {});
   return profile;
 }
 
-// Kullanıcı profil fotoğrafını değiştirdiğinde eski görsel kalmasın diye arka planda tazelenir
+// Profil fotoğrafı (6 saat) ve rol rengi (2 dakika) eskidiğinde arka planda tazelenir
 async function refreshStale(members) {
   if (refreshing || !discord.isConfigured()) return;
-  const stale = members.filter((m) => m.discordId && (!m.syncedAt || Date.now() - m.syncedAt.getTime() > STALE_MS));
+  const now = Date.now();
+  const age = (d) => (d ? now - d.getTime() : Infinity);
+  const stale = members.filter((m) => m.discordId && (age(m.syncedAt) > STALE_MS || (m.colorSync && age(m.colorSyncedAt) > COLOR_STALE_MS)));
   if (!stale.length) return;
   refreshing = true;
   try {
     for (const member of stale) {
       try {
-        await applyProfile(member);
+        if (age(member.syncedAt) > STALE_MS) await applyProfile(member);
+        else await applyColor(member);
         await member.save();
       } catch (err) {
         if (err.status === 429) break;
@@ -57,7 +73,7 @@ async function refreshStale(members) {
 router.get('/', async (req, res, next) => {
   try {
     const members = await TeamMember.find().sort({ order: 1, createdAt: 1 });
-    res.set('Cache-Control', 'public, max-age=60');
+    res.set('Cache-Control', 'public, max-age=30');
     res.json(members.map((m) => m.toPublic()));
     refreshStale(members);
   } catch (err) {
@@ -103,6 +119,7 @@ router.post('/', requireAuth, async (req, res, next) => {
         return res.status(400).json({ error: 'Discord ID yalnızca 17-20 haneli rakamlardan oluşmalıdır.' });
       }
       member.discordId = discordId;
+      member.colorSync = body.colorSync !== false;
       const profile = await applyProfile(member);
       name = name || profile.displayName;
     }
@@ -142,17 +159,25 @@ router.patch('/:id', requireAuth, validId, async (req, res, next) => {
       update.role = cleanText(body.role, 40);
       if (!update.role) return res.status(400).json({ error: 'Rütbe boş bırakılamaz.' });
     }
-    if ('color' in body) {
+    if ('colorSync' in body && typeof body.colorSync !== 'boolean') return res.status(400).json({ error: 'Geçersiz değer.' });
+    const syncOn = body.colorSync === true;
+    if ('color' in body && !syncOn) {
       if (typeof body.color !== 'string' || !HEX_COLOR.test(body.color)) {
         return res.status(400).json({ error: 'Renk #RRGGBB biçiminde olmalıdır.' });
       }
       update.color = body.color.toLowerCase();
     }
-    const member = await TeamMember.findByIdAndUpdate(req.params.id, { $set: update }, { new: true, runValidators: true });
+    if ('colorSync' in body) update.colorSync = syncOn;
+    let member = await TeamMember.findByIdAndUpdate(req.params.id, { $set: update }, { new: true, runValidators: true });
     if (!member) return res.status(404).json({ error: 'Üye bulunamadı.' });
+    if (syncOn) {
+      if (!member.discordId) return res.status(400).json({ error: 'Otomatik renk için Discord hesabı bağlı olmalıdır.' });
+      await applyColor(member);
+      member = await member.save();
+    }
     res.json(member.toAdmin());
   } catch (err) {
-    next(err);
+    sendError(res, next, err);
   }
 });
 

@@ -70,6 +70,43 @@ async function fetchProfile(userId) {
   };
 }
 
+const ROLES_TTL_MS = 60 * 1000;
+let rolesCache = { at: 0, map: null };
+
+async function guildRoles() {
+  if (rolesCache.map && Date.now() - rolesCache.at < ROLES_TTL_MS) return rolesCache.map;
+  const list = await request(`/guilds/${config.discordGuildId}/roles`, 'Discord sunucusu bulunamadı.');
+  rolesCache = { at: Date.now(), map: new Map(list.map((r) => [String(r.id), r])) };
+  return rolesCache.map;
+}
+
+// Gelişmiş rol stilleri (sunucu takviyesiyle açılan) dahil birincil rol rengi; 0 = renksiz
+function roleColor(role) {
+  const raw = role.colors && Number.isInteger(role.colors.primary_color) ? role.colors.primary_color : role.color;
+  return Number.isInteger(raw) && raw > 0 && raw <= 0xffffff ? `#${raw.toString(16).padStart(6, '0')}` : null;
+}
+
+// Discord'un kullanıcı adında gösterdiği renk: rengi olan en yüksek rol (takviyeci rolü dahil)
+async function fetchMemberColor(userId) {
+  if (!config.discordGuildId) return { found: false, color: null };
+  if (!ID_PATTERN.test(userId)) throw httpError(400, 'Discord ID yalnızca 17-20 haneli rakamlardan oluşmalıdır.');
+  let member;
+  try {
+    member = await request(`/guilds/${config.discordGuildId}/members/${userId}`, 'Üye sunucuda bulunamadı.');
+  } catch (err) {
+    if (err.status === 404) return { found: false, color: null };
+    throw err;
+  }
+  const roles = await guildRoles();
+  let best = null;
+  for (const id of member.roles || []) {
+    const role = roles.get(String(id));
+    const color = role && roleColor(role);
+    if (color && (!best || role.position > best.position)) best = { position: role.position, color };
+  }
+  return { found: true, color: best ? best.color : null };
+}
+
 // Rol başına üye sayıları; uç nokta yoksa üye listesi sayfalanarak sayılır
 async function roleCounts(guildId) {
   try {
@@ -102,4 +139,4 @@ async function fetchGuildStats() {
   };
 }
 
-module.exports = { fetchProfile, fetchGuildStats, isConfigured, statsConfigured, ID_PATTERN };
+module.exports = { fetchProfile, fetchMemberColor, fetchGuildStats, isConfigured, statsConfigured, ID_PATTERN };

@@ -164,9 +164,24 @@
         if (window.CakirTheme) window.CakirTheme.paint();
     }
 
+    // Rol renkleri canlı kalsın: sekme görünürken dakikada bir çekilir, yalnızca değişiklik varsa yeniden çizilir
+    var TEAM_POLL_MS = 60 * 1000;
+    var lastTeam = "";
+
+    function loadTeam() {
+        return fetch("/api/team")
+            .then(function (res) { return res.ok ? res.json() : []; })
+            .then(function (members) {
+                var snapshot = JSON.stringify(members);
+                if (members.length && snapshot !== lastTeam) { lastTeam = snapshot; renderTeam(members); }
+            })
+            .catch(function () { /* mevcut liste kullanılır */ });
+    }
+
     renderTeam(FALLBACK_TEAM);
-    fetch("/api/team")
-        .then(function (res) { return res.ok ? res.json() : []; })
-        .then(function (members) { if (members.length) renderTeam(members); })
-        .catch(function () { /* varsayılan liste kullanılır */ });
+    loadTeam();
+    if (teamGrid) {
+        setInterval(function () { if (!document.hidden) loadTeam(); }, TEAM_POLL_MS);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) loadTeam(); });
+    }
 })();
